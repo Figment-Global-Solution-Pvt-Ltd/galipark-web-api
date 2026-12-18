@@ -1,0 +1,187 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '@/api';
+import { translate } from '@/i18n';
+import { errorMessage } from '@/lib/errors';
+import { SAMPLE_VEHICLES } from '@/data/seed';
+import { liveState } from '@/lib/status';
+
+// The app state. Data now lives on the server (Node + Postgres); this file loads it, keeps it fresh and wraps every
+// server call in a small action. Pages call actions and read state, and never talk HTTP themselves.
+
+export const MAX_VEHICLES = 4;
+const REFRESH_MS = 8000;
+
+const StoreContext = createContext(null);
+const ClockContext = createContext(Date.now());
+
+export function StoreProvider({ children }) {
+  const [lang, setLangState] = useState(() => localStorage.getItem('galipark.lang') ?? 'en');
+  const [areas, setAreas] = useState([]);
+  const [lanes, setLanes] = useState([]);
+  const [slots, setSlots] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [mine, setMine] = useState([]); // my parking sessions, newest first
+  const [clockOffset, setClockOffset] = useState(0); // server time minus this computer's time
+  const [demoMode, setDemoMode] = useState(false);
+  const [status, setStatus] = useState('loading'); // loading | ready | offline
+  const [alert, setAlert] = useState(null); // { sessionId, kind: 'warn' | 'expired' }
+  const [toast, setToast] = useState(null);
+
+  const langRef = useRef(lang);
+  langRef.current = lang;
+
+  /** Loads everything that changes while people park. Called on a timer and after every action. */
+  const refresh = useCallback(async () => {
+    try {
+      const [time, nextSlots, nextSessions, nextVehicles] = await Promise.all([api.time(), api.slots(), api.sessions(), api.vehicles()]);
+      setClockOffset(Date.parse(time.now) - Date.now());
+      setDemoMode(time.demoMode);
+      setSlots(nextSlots);
+      setMine(nextSessions);
+      setVehicles(nextVehicles);
+      setStatus('ready');
+    } catch (err) {
+      // keep showing the last data, but say we are offline when we have nothing at all
+      setStatus((s) => (s === 'ready' ? 'ready' : 'offline'));
+      if (err.code !== 'NETWORK') console.error(err);
+    }
+  }, []);
+
+  /** Areas and lanes rarely change (an admin adds one), so they are loaded once and after admin changes. */
+  const refreshCatalog = useCallback(async () => {
+    const [nextAreas, nextLanes] = await Promise.all([api.areas(), api.lanes()]);
+    setAreas(nextAreas);
+    setLanes(nextLanes);
+  }, []);
+
+  useEffect(() => {
+    refreshCatalog().catch(() => {});
+    refresh();
+    const id = setInterval(() => document.visibilityState === 'visible' && refresh(), REFRESH_MS);
+    const onFocus = () => refresh();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [refresh, refreshCatalog]);
+
+  const actions = useMemo(() => {
+    const t = (key, vars) => translate(langRef.current, key, vars);
+    /** Runs a server call, then reloads. */
+    const then = async (promise) => {
+      const result = await promise;
+      await refresh();
+      return result;
+    };
+
+    return {
+      refresh,
+      refreshCatalog,
+      showToast: (text, tone = 'ok') => setToast({ text, tone, id: Date.now() }),
+      clearToast: () => setToast(null),
+      /** Shows an API error as a toast, in the user's language when possible. */
+      fail: (err) => setToast({ text: errorMessage(t, err), tone: 'warn', id: Date.now() }),
+      setLang: (next) => {
+        localStorage.setItem('galipark.lang', next);
+        setLangState(next);
+      },
+
+      // ---- vehicles ----
+      addVehicle: async (v) => {
+        try {
+          const vehicle = await then(api.addVehicle(v));
+          return { ok: true, id: vehicle.id };
+        } catch (err) {
+          return { ok: false, error: err };
+        }
+      },
+      removeVehicle: (id) => then(api.removeVehicle(id)),
+
+      // ---- parking ----
+      startSession: ({ slot, vehicle, durationMin }) => then(api.startSession({ slotCode: slot.id, vehicleId: vehicle.id, durationMin })),
+      extendSession: (id, addMin) => then(api.extendSession(id, addMin)),
+      endSession: (id) => then(api.endSession(id)),
+      markPaid: (id) => then(api.paySession(id)),
+      reportSlot: (slotId, reason) => then(api.report(slotId, reason)),
+
+      // ---- reminders (the screen decides when, see Layout) ----
+      flag: (sessionId, kind) => setAlert({ sessionId, kind }),
+      dismissAlert: () => setAlert(null),
+
+      // ---- demo tools ----
+      otherParks: () => then(api.demoOtherParks()),
+      otherLeaves: () => then(api.demoOtherLeaves()),
+      rushHour: () => then(api.demoRushHour()),
+      skipTime: (min) => then(api.demoSkipTime(min)),
+      loadSamples: async () => {
+        for (const v of SAMPLE_VEHICLES) await api.addVehicle(v).catch(() => {}); // already saved or limit reached: fine
+        await refresh();
+      },
+      resetDemo: async () => {
+        await api.demoReset();
+        localStorage.removeItem('galipark.alerted');
+        setAlert(null);
+        await refresh();
+      },
+    };
+  }, [refresh, refreshCatalog]);
+
+  const value = useMemo(
+    () => ({ lang, areas, lanes, slots, vehicles, mine, status, demoMode, clockOffset, alert, toast, actions }),
+    [lang, areas, lanes, slots, vehicles, mine, status, demoMode, clockOffset, alert, toast, actions],
+  );
+
+  return (
+    <StoreContext.Provider value={value}>
+      <ClockProvider offset={clockOffset}>{children}</ClockProvider>
+    </StoreContext.Provider>
+  );
+}
+
+/** One clock for the whole app (server time). It ticks every second so timers move. */
+function ClockProvider({ offset, children }) {
+  const [now, setNow] = useState(() => Date.now() + offset);
+  useEffect(() => {
+    const tick = () => setNow(Date.now() + offset);
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [offset]);
+  return <ClockContext.Provider value={now}>{children}</ClockContext.Provider>;
+}
+
+export function useStore() {
+  const value = useContext(StoreContext);
+  if (!value) throw new Error('StoreProvider is missing');
+  return value;
+}
+
+/** Current time in ms, taken from the server's clock. */
+export const useNow = () => useContext(ClockContext);
+
+/** t('bay', { n: 14 }) -> "Bay 14" in the chosen language */
+export function useT() {
+  const { lang } = useStore();
+  return useCallback((key, vars) => translate(lang, key, vars), [lang]);
+}
+
+/** Returns a function that gives the live state of any slot. */
+export function useSlotState() {
+  const now = useNow();
+  return useCallback((slot) => liveState(slot, now), [now]);
+}
+
+/** Look up a lane or an area by id. */
+export function useCatalog() {
+  const { areas, lanes } = useStore();
+  return useMemo(
+    () => ({
+      areas,
+      lanes,
+      laneOf: (slot) => lanes.find((l) => l.id === (slot?.laneId ?? slot)),
+      areaOf: (slotOrId) => areas.find((a) => a.id === (slotOrId?.areaId ?? slotOrId)),
+    }),
+    [areas, lanes],
+  );
+}

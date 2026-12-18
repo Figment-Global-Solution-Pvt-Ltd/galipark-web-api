@@ -1,0 +1,99 @@
+-- GaliPark database schema (PostgreSQL 17).
+-- Safe to run more than once (everything is CREATE ... IF NOT EXISTS).
+-- Column names are snake_case; the repositories turn them into the camelCase the API uses.
+-- "Free" is never stored: a slot is free when it has no ACTIVE session (see src/lib/slotState.js).
+
+-- ---------- places ----------
+
+CREATE TABLE IF NOT EXISTS areas (
+  id           text PRIMARY KEY,                  -- 'sitabuldi'
+  code_prefix  text NOT NULL UNIQUE,              -- 'SIT'  -> slot codes GP-SIT-014
+  name         text NOT NULL,
+  landmark     text NOT NULL,
+  lat          double precision NOT NULL,
+  lng          double precision NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS lanes (
+  id               text PRIMARY KEY,              -- 'L-SIT-3'
+  area_id          text NOT NULL REFERENCES areas(id),
+  name             text NOT NULL,                 -- 'Lane 3'
+  hint             text NOT NULL DEFAULT '',
+  kind             text NOT NULL CHECK (kind IN ('public', 'private')),
+  host_name        text,                          -- private lanes only: 'Kulkarni Residence'
+  owner_device_id  text,                          -- private lanes only: the host who owns it
+  lat              double precision NOT NULL,
+  lng              double precision NOT NULL
+);
+CREATE INDEX IF NOT EXISTS lanes_area_idx ON lanes (area_id);
+-- one private lane per host per area (a host's slots in an area all sit in that lane)
+CREATE UNIQUE INDEX IF NOT EXISTS lanes_one_per_host_area
+  ON lanes (owner_device_id, area_id) WHERE owner_device_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS slots (
+  code             text PRIMARY KEY CHECK (code ~ '^GP-[A-Z]{3}-[0-9]{3}$'),   -- the code printed on the QR sticker
+  lane_id          text NOT NULL REFERENCES lanes(id),
+  area_id          text NOT NULL REFERENCES areas(id),
+  label            text NOT NULL,                 -- bay number shown to drivers
+  vehicle          text NOT NULL CHECK (vehicle IN ('car', 'bike')),
+  kind             text NOT NULL CHECK (kind IN ('public', 'private')),
+  price_per_hour   integer NOT NULL DEFAULT 0 CHECK (price_per_hour >= 0),     -- rupees, 0 = free (public lanes are always free)
+  walk_min         integer NOT NULL DEFAULT 3,
+  distance_m       integer NOT NULL DEFAULT 200,
+  lat              double precision NOT NULL,
+  lng              double precision NOT NULL,
+  hours            text NOT NULL DEFAULT '6 AM to 11 PM',
+  rules            text[] NOT NULL DEFAULT '{}',
+  owner_device_id  text,                          -- private slots: the host
+  upi              text,                          -- private slots: where the driver pays
+  verified         boolean NOT NULL DEFAULT false, -- listed to drivers only after the rules are checked (NMC / admin)
+  active           boolean NOT NULL DEFAULT true,  -- false = paused by the host
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT public_slots_are_free CHECK (kind = 'private' OR price_per_hour = 0)
+);
+CREATE INDEX IF NOT EXISTS slots_area_idx  ON slots (area_id, vehicle);
+CREATE INDEX IF NOT EXISTS slots_lane_idx  ON slots (lane_id);
+CREATE INDEX IF NOT EXISTS slots_owner_idx ON slots (owner_device_id) WHERE owner_device_id IS NOT NULL;
+
+-- ---------- drivers (no sign-in: a device id the phone or browser makes once) ----------
+
+CREATE TABLE IF NOT EXISTS vehicles (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  device_id   text NOT NULL,
+  number      text NOT NULL,                      -- normalised, MH31AB1234
+  nickname    text NOT NULL DEFAULT '',
+  type        text NOT NULL CHECK (type IN ('car', 'bike')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (device_id, number)
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slot_code     text NOT NULL REFERENCES slots(code),
+  device_id     text NOT NULL,
+  vehicle_id    uuid REFERENCES vehicles(id) ON DELETE SET NULL,   -- the plate below is a copy, so history survives a deleted vehicle
+  plate         text NOT NULL,
+  vehicle_type  text NOT NULL CHECK (vehicle_type IN ('car', 'bike')),
+  started_at    timestamptz NOT NULL,
+  ends_at       timestamptz NOT NULL,
+  duration_min  integer NOT NULL CHECK (duration_min > 0),
+  fee           integer NOT NULL DEFAULT 0 CHECK (fee >= 0),
+  paid          boolean NOT NULL DEFAULT false,
+  status        text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'ended')),
+  ended_at      timestamptz,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+-- The two rules only the database can guarantee when two people scan at the same moment:
+CREATE UNIQUE INDEX IF NOT EXISTS sessions_one_active_per_slot    ON sessions (slot_code)  WHERE status = 'active';
+CREATE UNIQUE INDEX IF NOT EXISTS sessions_one_active_per_vehicle ON sessions (vehicle_id) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS sessions_device_idx ON sessions (device_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS sessions_slot_idx   ON sessions (slot_code, started_at DESC);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slot_code   text NOT NULL REFERENCES slots(code),
+  device_id   text NOT NULL,
+  reason      text NOT NULL CHECK (reason IN ('occupied', 'blocked', 'sign', 'overstay', 'other')),
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS reports_slot_idx ON reports (slot_code, created_at DESC);

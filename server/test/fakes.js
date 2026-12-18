@@ -1,0 +1,71 @@
+// A tiny in-memory stand-in for the database, used ONLY by the tests.
+// It follows the repository contract in src/repositories/README.md, so the services can be tested before Postgres exists.
+// (The real server never uses this file, and it holds no app data.)
+import { conflict } from '../src/errors.js';
+
+let counter = 0;
+const nextId = (p) => `${p}_${++counter}`;
+
+export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
+  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [] };
+
+  return {
+    state,
+    catalog: {
+      listAreas: async () => areas,
+      listLanes: async ({ areaId } = {}) => lanes.filter((l) => !areaId || l.areaId === areaId),
+      findLane: async (id) => lanes.find((l) => l.id === id) ?? null,
+      findOrCreateHostLane: async ({ areaId, hostName }) => ({ id: `L-HOST-${areaId}`, areaId, name: 'Home compound', kind: 'private', host: hostName, lat: 21.1, lng: 79.0 }),
+    },
+    slots: {
+      list: async (f = {}) => state.slots.filter((s) =>
+        (!f.areaId || s.areaId === f.areaId) && (!f.vehicle || s.vehicle === f.vehicle) && (!f.kind || s.kind === f.kind) &&
+        (!f.laneId || s.laneId === f.laneId) && (!f.onlyVerified || s.verified)),
+      findByCode: async (code) => state.slots.find((s) => s.code === code) ?? null,
+      listByOwner: async (deviceId) => state.slots.filter((s) => s.ownerDeviceId === deviceId),
+      nextCode: async (areaId) => `GP-${areaId.slice(0, 3).toUpperCase()}-${301 + state.slots.length}`,
+      create: async (slot) => { state.slots.push(slot); return slot; },
+      update: async (code, patch) => Object.assign(state.slots.find((s) => s.code === code), patch),
+    },
+    vehicles: {
+      listByDevice: async (d) => state.vehicles.filter((v) => v.deviceId === d),
+      findById: async (d, id) => state.vehicles.find((v) => v.deviceId === d && v.id === id) ?? null,
+      create: async (v) => { const row = { id: nextId('v'), createdAt: new Date(), ...v }; state.vehicles.push(row); return row; },
+      remove: async (d, id) => { state.vehicles = state.vehicles.filter((v) => !(v.deviceId === d && v.id === id)); },
+    },
+    sessions: {
+      findById: async (id) => state.sessions.find((s) => s.id === id) ?? null,
+      create: async (s) => {
+        if (state.sessions.some((x) => x.slotCode === s.slotCode && x.status === 'active')) throw conflict('SLOT_NOT_FREE', 'taken');
+        const row = { id: nextId('s'), status: 'active', endedAt: null, ...s };
+        state.sessions.push(row);
+        return row;
+      },
+      update: async (id, patch) => Object.assign(state.sessions.find((s) => s.id === id), patch),
+      findActiveBySlot: async (c) => state.sessions.find((s) => s.slotCode === c && s.status === 'active') ?? null,
+      findActiveByVehicle: async (v) => state.sessions.find((s) => s.vehicleId === v && s.status === 'active') ?? null,
+      listActiveBySlots: async (codes) => state.sessions.filter((s) => s.status === 'active' && codes.includes(s.slotCode)),
+      listByDevice: async (d, status) => state.sessions.filter((s) => s.deviceId === d && (!status || s.status === status)),
+      listBySlotsSince: async (codes, since) => state.sessions.filter((s) => codes.includes(s.slotCode) && s.startedAt >= since),
+      listActive: async () => state.sessions.filter((s) => s.status === 'active'),
+    },
+    reports: {
+      create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },
+      listOccupiedSince: async (codes, since) => state.reports.filter((r) => r.reason === 'occupied' && codes.includes(r.slotCode) && r.createdAt >= since),
+    },
+  };
+}
+
+/** A clock the test can move forward. */
+export function createClock(start = new Date('2026-12-19T10:00:00Z')) {
+  let t = start.getTime();
+  const clock = () => new Date(t);
+  clock.advance = (min) => { t += min * 60000; };
+  return clock;
+}
+
+export const carSlot = (over = {}) => ({
+  code: 'GP-SIT-014', laneId: 'L1', areaId: 'sitabuldi', label: '14', vehicle: 'car', kind: 'public', pricePerHour: 0,
+  walkMin: 3, distanceM: 225, lat: 21.14, lng: 79.08, hours: '6 AM to 11 PM', rules: ['x'], ownerDeviceId: null, upi: null,
+  verified: true, active: true, ...over,
+});

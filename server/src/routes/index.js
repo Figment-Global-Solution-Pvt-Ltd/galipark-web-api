@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import { config } from '../config.js';
+import { adminRoutes } from './admin.js';
+import { catalogRoutes } from './catalog.js';
+import { cityRoutes } from './city.js';
+import { demoRoutes } from './demo.js';
+import { hostRoutes } from './host.js';
+import { sessionRoutes } from './sessions.js';
+import { vehicleRoutes } from './vehicles.js';
+
+/** Every URL the API has. Add a new feature = add a route file here. */
+export function apiRoutes(services) {
+  const router = Router();
+
+  // the server's time (it can be moved by the demo "skip ahead"), so every screen counts down the same clock
+  router.get('/time', (req, res) => res.json({ now: services.clock().toISOString(), demoMode: config.demoMode }));
+
+  router.use('/', catalogRoutes(services)); //  /api/areas  /api/lanes  /api/slots ...
+  router.use('/vehicles', vehicleRoutes(services));
+  router.use('/sessions', sessionRoutes(services));
+  router.use('/host', hostRoutes(services));
+  router.use('/city', cityRoutes(services));
+  router.use('/admin', adminRoutes(services));
+  if (config.demoMode) router.use('/demo', demoRoutes(services));
+  return router;
+}

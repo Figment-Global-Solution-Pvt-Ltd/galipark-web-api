@@ -1,0 +1,28 @@
+import { Router } from 'express';
+import { requireAdmin } from '../middleware/adminAuth.js';
+import { validate } from '../middleware/validate.js';
+import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, slotCodeParam } from '../schemas.js';
+
+/** Everything the admin portal needs. All routes need the admin key. */
+export function adminRoutes({ admin, city }) {
+  const router = Router();
+  router.use(requireAdmin);
+
+  router.get('/check', (req, res) => res.json({ ok: true })); // the portal's login screen uses this to test the key
+  router.get('/overview', async (req, res) => res.json(await city.overview()));
+  router.get('/slots', async (req, res) => res.json({ slots: await admin.listSlots() }));
+
+  router.post('/areas', validate({ body: adminAreaBody }), async (req, res) => res.status(201).json({ area: await admin.createArea(req.valid.body) }));
+  router.post('/lanes', validate({ body: adminLaneBody }), async (req, res) => res.status(201).json({ lane: await admin.createLane(req.valid.body) }));
+  router.post('/slots', validate({ body: adminSlotBody }), async (req, res) => res.status(201).json({ slot: await admin.createSlot(req.valid.body) }));
+
+  router.patch('/slots/:code', validate({ params: slotCodeParam, body: adminSlotPatch }), async (req, res) => {
+    res.json({ slot: await admin.updateSlot(req.valid.params.code, req.valid.body) });
+  });
+  router.delete('/slots/:code', validate({ params: slotCodeParam }), async (req, res) => {
+    await admin.deleteSlot(req.valid.params.code);
+    res.status(204).end();
+  });
+
+  return router;
+}

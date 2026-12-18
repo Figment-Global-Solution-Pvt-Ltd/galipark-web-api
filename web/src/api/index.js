@@ -1,0 +1,60 @@
+import { DEMO_HOST_DEVICE, DEMO_HOST_NAME, request } from '@/api/client';
+import { mapBooking, mapSession, mapSlot } from '@/api/mappers';
+
+// One function per endpoint. Pages and the store call these; nothing else builds URLs.
+
+const qs = (params) => {
+  const text = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null)).toString();
+  return text ? `?${text}` : '';
+};
+const HOST = { device: DEMO_HOST_DEVICE };
+
+export const api = {
+  // ---- catalog (anyone) ----
+  time: async () => request('/api/time'),
+  areas: async () => (await request('/api/areas')).areas,
+  lanes: async () => (await request('/api/lanes')).lanes,
+  slots: async (filter = {}) => (await request(`/api/slots${qs(filter)}`)).slots.map(mapSlot),
+  slot: async (code) => mapSlot((await request(`/api/slots/${code}`)).slot),
+  report: (code, reason) => request(`/api/slots/${code}/reports`, { method: 'POST', body: { reason } }),
+
+  // ---- driver ----
+  vehicles: async () => (await request('/api/vehicles')).vehicles,
+  addVehicle: async (v) => (await request('/api/vehicles', { method: 'POST', body: v })).vehicle,
+  removeVehicle: (id) => request(`/api/vehicles/${id}`, { method: 'DELETE' }),
+  sessions: async (status) => (await request(`/api/sessions${qs({ status })}`)).sessions.map(mapSession),
+  startSession: async (body) => mapSession((await request('/api/sessions', { method: 'POST', body })).session),
+  extendSession: async (id, addMin) => mapSession((await request(`/api/sessions/${id}/extend`, { method: 'POST', body: { addMin } })).session),
+  endSession: async (id) => mapSession((await request(`/api/sessions/${id}/end`, { method: 'POST' })).session),
+  paySession: async (id) => mapSession((await request(`/api/sessions/${id}/pay`, { method: 'POST' })).session),
+
+  // ---- host (the demo acts as a seeded host) ----
+  hostDashboard: async () => {
+    const d = await request('/api/host/dashboard', HOST);
+    return { ...d, bookings: d.bookings.map(mapBooking) };
+  },
+  hostSlots: async () => (await request('/api/host/slots', HOST)).slots.map(mapSlot),
+  hostCreateSlot: async (body) =>
+    mapSlot((await request('/api/host/slots', { ...HOST, method: 'POST', body: { hostName: DEMO_HOST_NAME, ...body } })).slot),
+  hostUpdateSlot: async (code, patch) => mapSlot((await request(`/api/host/slots/${code}`, { ...HOST, method: 'PATCH', body: patch })).slot),
+
+  // ---- admin and city (need the admin key) ----
+  adminCheck: () => request('/api/admin/check'),
+  cityOverview: async () => {
+    const d = await request('/api/admin/overview');
+    return { ...d, overstays: d.overstays.map(mapBooking) };
+  },
+  adminSlots: async () => (await request('/api/admin/slots')).slots.map(mapSlot),
+  adminCreateArea: async (body) => (await request('/api/admin/areas', { method: 'POST', body })).area,
+  adminCreateLane: async (body) => (await request('/api/admin/lanes', { method: 'POST', body })).lane,
+  adminCreateSlot: async (body) => mapSlot((await request('/api/admin/slots', { method: 'POST', body })).slot),
+  adminUpdateSlot: async (code, patch) => mapSlot((await request(`/api/admin/slots/${code}`, { method: 'PATCH', body: patch })).slot),
+  adminDeleteSlot: (code) => request(`/api/admin/slots/${code}`, { method: 'DELETE' }),
+
+  // ---- demo tools (server runs them only in DEMO_MODE) ----
+  demoOtherParks: () => request('/api/demo/other-parks', { method: 'POST' }),
+  demoOtherLeaves: () => request('/api/demo/other-leaves', { method: 'POST' }),
+  demoRushHour: () => request('/api/demo/rush-hour', { method: 'POST' }),
+  demoSkipTime: (minutes) => request('/api/demo/skip-time', { method: 'POST', body: { minutes } }),
+  demoReset: () => request('/api/demo/reset', { method: 'POST' }),
+};

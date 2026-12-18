@@ -1,0 +1,39 @@
+/* The GaliPark look. These are the SAME colours as the mobile app (src/theme.ts),
+   so the website and the app feel like one product. Change a colour here and it changes everywhere. */
+:root {
+  --ink: #0f1b2d;
+  --ink-2: #33425a;
+  --muted: #66758c;
+  --line: #d9e0ea;
+  --bg: #f2f5f9;
+  --card: #ffffff;
+
+  --sign: #0a4db3; /* parking-sign blue: main brand colour */
+  --sign-dark: #073a88;
+  --sign-soft: #e3ecfb;
+
+  --orange: #ff7a1a; /* only for the main "book / scan" action */
+  --orange-soft: #ffeadb;
+
+  --free: #12a150;
+  --free-soft: #ddf5e7;
+  --soon: #b87400;
+  --soon-soft: #fff1cc;
+  --busy: #e5372b;
+  --busy-soft: #fce3e0;
+  --over: #a3161b;
+  --over-soft: #f7d4d6;
+  --off: #6f7c90;
+  --off-soft: #e7ebf1;
+
+  --road: #38445a;
+  --road-line: #f6c945;
+
+  --radius-chip: 10px;
+  --radius-row: 14px;
+  --radius-card: 18px;
+  --radius-hero: 28px;
+  --shadow: 0 6px 18px rgba(15, 27, 45, 0.1);
+
+  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', 'Noto Sans Devanagari', sans-serif;
+}

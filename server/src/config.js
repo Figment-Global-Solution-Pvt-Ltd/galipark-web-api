@@ -1,0 +1,27 @@
+// Every setting in one place. Values come from environment variables (see .env.example).
+// Business numbers (grace period, vehicle limit ...) live here too, so a rule change is a one-line edit.
+
+const list = (value) => value.split(',').map((x) => x.trim()).filter(Boolean);
+
+export const config = {
+  env: process.env.NODE_ENV || 'development',
+  port: Number(process.env.PORT) || 4000,
+  corsOrigins: list(process.env.CORS_ORIGIN || 'http://localhost:5173'),
+  databaseUrl: process.env.DATABASE_URL || '',
+  adminKey: process.env.ADMIN_KEY || '',
+  // demo tools (another driver parks, rush hour, skip time). Switch OFF when the site is public for real users.
+  demoMode: (process.env.DEMO_MODE ?? 'true') === 'true',
+  // how many proxies sit in front of the API (nginx = 1). Needed so the rate limit sees each user's own address, not the proxy's.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
+  // requests allowed per address per minute. The apps refresh every 8 seconds, so one open app uses about 40.
+  rateLimitPerMin: Number(process.env.RATE_LIMIT_PER_MIN) || 600,
+  autoVerifyHostSlots: (process.env.AUTO_VERIFY_HOST_SLOTS ?? 'true') === 'true',
+
+  rules: {
+    graceMin: 10, // after the booked time ends a slot shows "frees soon" for this long, then "time over"
+    reportMin: 30, // "occupied but shows free" report keeps a slot marked busy for this long
+    maxVehiclesPerDevice: 4,
+    minDurationMin: 1, // 1 minute exists for the live demo. Real stays are 30 minutes to 4 hours
+    maxDurationMin: 480,
+  },
+};
