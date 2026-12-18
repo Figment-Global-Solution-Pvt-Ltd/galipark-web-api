@@ -7,6 +7,7 @@ Parking in Nagpur side lanes: scan a QR at a slot, pick a vehicle and time, the 
 | `web/` | Website (mobile friendly, QR scan page, admin portal) | React 19 + Vite, plain JS. Builds to static files in `web/dist` |
 | `server/` | REST API | Node 22 + Express 5 |
 | `server/db/` | Database schema and seed data (`schema.sql`, `seed-data.js`, `cli.js`) | PostgreSQL 15+ |
+| `app/` | Android/iOS app (Expo SDK 58, React Native, TypeScript). Not hosted on the server, built as an APK with EAS. | Expo |
 | `docs/` | Hosting and troubleshooting guides | |
 
 **Hosting? Start with [docs/DEVOPS.md](docs/DEVOPS.md).** All configuration is environment based: see `server/.env.example`. No secrets are in this repo.
@@ -20,3 +21,12 @@ cd web && npm install && npm run dev                                            
 ```
 
 Database commands (run in `server/`): `npm run db:schema` (tables), `db:seed` (areas, lanes, slots), `db:demo` (demo activity), `db:reset` (drops everything, local only).
+
+## Mobile app (`app/`)
+
+```bash
+cd app && cp .env.example .env     # set EXPO_PUBLIC_API_URL to the API address
+npm install && npx expo run:android && npx expo start --dev-client
+```
+
+Put your own Google Maps key in `app/app.json` (it holds `YOUR_GOOGLE_MAPS_API_KEY`, the real key is not in this repo). The app needs a development build, not Expo Go.

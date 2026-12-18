@@ -1,0 +1,42 @@
+import { colors } from '@/theme';
+import type { Session, Slot, SlotState, Status } from '@/types';
+
+export const GRACE_MS = 10 * 60 * 1000;
+
+/**
+ * A slot is free unless a session is running on it.
+ * After the booked time ends there is a 10 minute grace period ("frees soon"),
+ * then the slot is flagged as overstaying until the driver taps "I've left".
+ */
+export function slotState(slot: Slot, sessions: Session[], now: number, reportedUntil?: number): SlotState {
+  if (!slot.active) return { status: 'paused' };
+  const s = sessions.find((x) => x.slotId === slot.id && x.status === 'active');
+  if (s) {
+    if (now < s.endsAt) return { status: 'occupied', session: s, until: s.endsAt };
+    if (now < s.endsAt + GRACE_MS) return { status: 'soon', session: s, until: s.endsAt + GRACE_MS };
+    return { status: 'over', session: s, until: s.endsAt };
+  }
+  if (reportedUntil && now < reportedUntil) return { status: 'reported', until: reportedUntil };
+  return { status: 'free' };
+}
+
+export function isBookable(status: Status): boolean {
+  return status === 'free';
+}
+
+export function tone(status: Status) {
+  switch (status) {
+    case 'free':
+      return { fg: colors.free, bg: colors.freeSoft, icon: 'checkmark-circle' as const, key: 'stFree' as const };
+    case 'occupied':
+      return { fg: colors.busy, bg: colors.busySoft, icon: 'time' as const, key: 'stOccupied' as const };
+    case 'soon':
+      return { fg: colors.soon, bg: colors.soonSoft, icon: 'hourglass' as const, key: 'stSoon' as const };
+    case 'over':
+      return { fg: colors.over, bg: colors.overSoft, icon: 'alert-circle' as const, key: 'stOver' as const };
+    case 'reported':
+      return { fg: colors.busy, bg: colors.busySoft, icon: 'flag' as const, key: 'stReported' as const };
+    default:
+      return { fg: colors.off, bg: colors.offSoft, icon: 'pause-circle' as const, key: 'stPaused' as const };
+  }
+}
