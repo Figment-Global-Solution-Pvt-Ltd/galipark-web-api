@@ -202,3 +202,25 @@
 .scan-code-row input { height: 50px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: var(--radius-row); background: #fff; font-size: 16px; }
 .scan-code-row input:focus { outline: none; border-color: var(--sign); box-shadow: 0 0 0 3px var(--sign-soft); }
 .scan-code-row input { flex: 1 1 0; width: 0; }
+
+/* ---------- booking page on a phone: less scrolling ---------- */
+@media (max-width: 899px) {
+  .book-page { padding-top: 12px; }
+  .book-page .page-header { margin-bottom: 10px; gap: 8px; }
+  .book-page .page-header h1 { font-size: 22px; }
+  .book-page .page-header p { display: none; }
+  .book-page .code-form input { width: 120px; }
+  .book-page .book-grid { gap: 12px; }
+  .book-page .card, .book-page .book-map, .book-page .sticky-card { padding: 14px; }
+  .book-page .step-title { margin: 12px 0 8px; }
+  .book-page .step-title:first-child { margin-top: 0; }
+  .book-page .note-privacy { display: none; }
+  /* the Confirm button stays in reach above the tab bar while the booking card is on screen */
+  .sticky-card > .btn-orange { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 5; box-shadow: 0 0 0 8px #fff, 0 -2px 0 8px #fff; }
+  .sticky-card > .btn-orange:disabled { opacity: 1; background: #f4d3b8; color: #fff; }
+  .book-page .inline-form .plate { display: none; }
+  .book-page .field small { display: none; }
+  .book-page .form { gap: 10px; }
+  .book-page .summary { gap: 6px; }
+  .book-page .summary-total dd { font-size: 18px; }
+}

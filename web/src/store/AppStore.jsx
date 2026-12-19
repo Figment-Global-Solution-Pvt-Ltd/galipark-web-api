@@ -1,10 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '@/api';
-import { translate } from '@/i18n';
-import { errorMessage } from '@/lib/errors';
-import { SAMPLE_VEHICLES } from '@/data/seed';
-import { liveState } from '@/lib/status';
-
+import { api } from "@/api";
+import { SAMPLE_VEHICLES } from "@/data/seed";
+import { translate } from "@/i18n";
+import { errorMessage } from "@/lib/errors";
+import { liveState } from "@/lib/status";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 // The app state. Data now lives on the server (Node + Postgres); this file loads it, keeps it fresh and wraps every
 // server call in a small action. Pages call actions and read state, and never talk HTTP themselves.
 
@@ -15,7 +22,9 @@ const StoreContext = createContext(null);
 const ClockContext = createContext(Date.now());
 
 export function StoreProvider({ children }) {
-  const [lang, setLangState] = useState(() => localStorage.getItem('galipark.lang') ?? 'en');
+  const [lang, setLangState] = useState(
+    () => localStorage.getItem("galipark.lang") ?? "en",
+  );
   const [areas, setAreas] = useState([]);
   const [lanes, setLanes] = useState([]);
   const [slots, setSlots] = useState([]);
@@ -23,7 +32,7 @@ export function StoreProvider({ children }) {
   const [mine, setMine] = useState([]); // my parking sessions, newest first
   const [clockOffset, setClockOffset] = useState(0); // server time minus this computer's time
   const [demoMode, setDemoMode] = useState(false);
-  const [status, setStatus] = useState('loading'); // loading | ready | offline
+  const [status, setStatus] = useState("loading"); // loading | ready | offline
   const [alert, setAlert] = useState(null); // { sessionId, kind: 'warn' | 'expired' }
   const [toast, setToast] = useState(null);
 
@@ -33,23 +42,31 @@ export function StoreProvider({ children }) {
   /** Loads everything that changes while people park. Called on a timer and after every action. */
   const refresh = useCallback(async () => {
     try {
-      const [time, nextSlots, nextSessions, nextVehicles] = await Promise.all([api.time(), api.slots(), api.sessions(), api.vehicles()]);
+      const [time, nextSlots, nextSessions, nextVehicles] = await Promise.all([
+        api.time(),
+        api.slots(),
+        api.sessions(),
+        api.vehicles(),
+      ]);
       setClockOffset(Date.parse(time.now) - Date.now());
       setDemoMode(time.demoMode);
       setSlots(nextSlots);
       setMine(nextSessions);
       setVehicles(nextVehicles);
-      setStatus('ready');
+      setStatus("ready");
     } catch (err) {
       // keep showing the last data, but say we are offline when we have nothing at all
-      setStatus((s) => (s === 'ready' ? 'ready' : 'offline'));
-      if (err.code !== 'NETWORK') console.error(err);
+      setStatus((s) => (s === "ready" ? "ready" : "offline"));
+      if (err.code !== "NETWORK") console.error(err);
     }
   }, []);
 
   /** Areas and lanes rarely change (an admin adds one), so they are loaded once and after admin changes. */
   const refreshCatalog = useCallback(async () => {
-    const [nextAreas, nextLanes] = await Promise.all([api.areas(), api.lanes()]);
+    const [nextAreas, nextLanes] = await Promise.all([
+      api.areas(),
+      api.lanes(),
+    ]);
     setAreas(nextAreas);
     setLanes(nextLanes);
   }, []);
@@ -57,12 +74,15 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     refreshCatalog().catch(() => {});
     refresh();
-    const id = setInterval(() => document.visibilityState === 'visible' && refresh(), REFRESH_MS);
+    const id = setInterval(
+      () => document.visibilityState === "visible" && refresh(),
+      REFRESH_MS,
+    );
     const onFocus = () => refresh();
-    window.addEventListener('focus', onFocus);
+    window.addEventListener("focus", onFocus);
     return () => {
       clearInterval(id);
-      window.removeEventListener('focus', onFocus);
+      window.removeEventListener("focus", onFocus);
     };
   }, [refresh, refreshCatalog]);
 
@@ -78,12 +98,14 @@ export function StoreProvider({ children }) {
     return {
       refresh,
       refreshCatalog,
-      showToast: (text, tone = 'ok') => setToast({ text, tone, id: Date.now() }),
+      showToast: (text, tone = "ok") =>
+        setToast({ text, tone, id: Date.now() }),
       clearToast: () => setToast(null),
       /** Shows an API error as a toast, in the user's language when possible. */
-      fail: (err) => setToast({ text: errorMessage(t, err), tone: 'warn', id: Date.now() }),
+      fail: (err) =>
+        setToast({ text: errorMessage(t, err), tone: "warn", id: Date.now() }),
       setLang: (next) => {
-        localStorage.setItem('galipark.lang', next);
+        localStorage.setItem("galipark.lang", next);
         setLangState(next);
       },
 
@@ -99,7 +121,14 @@ export function StoreProvider({ children }) {
       removeVehicle: (id) => then(api.removeVehicle(id)),
 
       // ---- parking ----
-      startSession: ({ slot, vehicle, durationMin }) => then(api.startSession({ slotCode: slot.id, vehicleId: vehicle.id, durationMin })),
+      startSession: ({ slot, vehicle, durationMin }) =>
+        then(
+          api.startSession({
+            slotCode: slot.id,
+            vehicleId: vehicle.id,
+            durationMin,
+          }),
+        ),
       extendSession: (id, addMin) => then(api.extendSession(id, addMin)),
       endSession: (id) => then(api.endSession(id)),
       markPaid: (id) => then(api.paySession(id)),
@@ -115,12 +144,13 @@ export function StoreProvider({ children }) {
       rushHour: () => then(api.demoRushHour()),
       skipTime: (min) => then(api.demoSkipTime(min)),
       loadSamples: async () => {
-        for (const v of SAMPLE_VEHICLES) await api.addVehicle(v).catch(() => {}); // already saved or limit reached: fine
+        for (const v of SAMPLE_VEHICLES)
+          await api.addVehicle(v).catch(() => {}); // already saved or limit reached: fine
         await refresh();
       },
       resetDemo: async () => {
         await api.demoReset();
-        localStorage.removeItem('galipark.alerted');
+        localStorage.removeItem("galipark.alerted");
         setAlert(null);
         await refresh();
       },
@@ -128,8 +158,34 @@ export function StoreProvider({ children }) {
   }, [refresh, refreshCatalog]);
 
   const value = useMemo(
-    () => ({ lang, areas, lanes, slots, vehicles, mine, status, demoMode, clockOffset, alert, toast, actions }),
-    [lang, areas, lanes, slots, vehicles, mine, status, demoMode, clockOffset, alert, toast, actions],
+    () => ({
+      lang,
+      areas,
+      lanes,
+      slots,
+      vehicles,
+      mine,
+      status,
+      demoMode,
+      clockOffset,
+      alert,
+      toast,
+      actions,
+    }),
+    [
+      lang,
+      areas,
+      lanes,
+      slots,
+      vehicles,
+      mine,
+      status,
+      demoMode,
+      clockOffset,
+      alert,
+      toast,
+      actions,
+    ],
   );
 
   return (
@@ -153,7 +209,7 @@ function ClockProvider({ offset, children }) {
 
 export function useStore() {
   const value = useContext(StoreContext);
-  if (!value) throw new Error('StoreProvider is missing');
+  if (!value) throw new Error("StoreProvider is missing");
   return value;
 }
 
@@ -180,7 +236,8 @@ export function useCatalog() {
       areas,
       lanes,
       laneOf: (slot) => lanes.find((l) => l.id === (slot?.laneId ?? slot)),
-      areaOf: (slotOrId) => areas.find((a) => a.id === (slotOrId?.areaId ?? slotOrId)),
+      areaOf: (slotOrId) =>
+        areas.find((a) => a.id === (slotOrId?.areaId ?? slotOrId)),
     }),
     [areas, lanes],
   );

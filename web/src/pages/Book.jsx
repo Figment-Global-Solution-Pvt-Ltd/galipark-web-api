@@ -38,6 +38,7 @@ export default function Book() {
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [laneId, setLaneId] = useState(null);
 
   // when the slot in the address changes (QR scan, list tap), follow it
   useEffect(() => {
@@ -61,6 +62,16 @@ export default function Book() {
     () => allLanes.filter((l) => l.areaId === areaId).filter((l) => slots.some((s) => s.laneId === l.id && s.vehicle === vehicleType)),
     [allLanes, areaId, vehicleType, slots],
   );
+
+  // the lane on screen: the one picked, else the lane of the chosen bay, else the lane with the most free bays
+  const shownLane = useMemo(() => {
+    const free = (l) => slots.filter((s) => s.laneId === l.id && s.vehicle === vehicleType && stateOf(s).status === 'free').length;
+    return (
+      lanes.find((l) => l.id === laneId) ??
+      lanes.find((l) => l.id === slot?.laneId) ??
+      [...lanes].sort((a, b) => free(b) - free(a))[0]
+    );
+  }, [lanes, laneId, slot?.laneId, slots, vehicleType, stateOf]);
 
   const pickBay = (bay, state) => {
     if (state.status !== 'free') {
@@ -101,7 +112,7 @@ export default function Book() {
   };
 
   return (
-    <div className="container page">
+    <div className="container page book-page">
       <div className="page-header">
         <div>
           <h1>{t('bookSlot')}</h1>
@@ -131,9 +142,18 @@ export default function Book() {
                 { key: 'bike', label: t('bike'), icon: Bike },
               ]}
             />
+            {/* one lane at a time keeps the page short on a phone */}
+            {lanes.length > 1 ? (
+              <div className="chips chips-scroll">
+                {lanes.map((l) => {
+                  const n = slots.filter((s) => s.laneId === l.id && s.vehicle === vehicleType && stateOf(s).status === 'free').length;
+                  return <Chip key={l.id} selected={l.id === shownLane?.id} onClick={() => setLaneId(l.id)}>{`${l.name} · ${n}`}</Chip>;
+                })}
+              </div>
+            ) : null}
             <div className="stack lanes">
               {lanes.length === 0 ? <p className="muted">{t('noSlotsBody')}</p> : null}
-              {lanes.map((l) => {
+              {(shownLane ? [shownLane] : []).map((l) => {
                 const bays = slots.filter((s) => s.laneId === l.id && s.vehicle === vehicleType);
                 const freeCount = bays.filter((b) => stateOf(b).status === 'free').length;
                 return (
@@ -218,7 +238,7 @@ export default function Book() {
               <p className="muted">{t('noBaySelected')}</p>
             )}
             <p className="note-line"><Bell size={16} aria-hidden /> {t('remindNote', { n: remindMin })}</p>
-            <p className="note-line"><EyeOff size={16} aria-hidden /> {t('privacyNote')}</p>
+            <p className="note-line note-privacy"><EyeOff size={16} aria-hidden /> {t('privacyNote')}</p>
             {slot && !stillFree ? <p className="form-error">{t('justTaken')}</p> : null}
             {wrongType ? <p className="form-error">{t(slot.vehicle === 'car' ? 'carSlotOnly' : 'bikeSlotOnly')}</p> : null}
 
