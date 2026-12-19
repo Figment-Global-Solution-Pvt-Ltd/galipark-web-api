@@ -30,3 +30,9 @@ npm install && npx expo run:android && npx expo start --dev-client
 ```
 
 Put your own Google Maps key in `app/app.json` (it holds `YOUR_GOOGLE_MAPS_API_KEY`, the real key is not in this repo). The app needs a development build, not Expo Go.
+
+## Live deployment
+
+- API (Render): https://galipark-api.onrender.com (`/health`, `/api/time`, `/api/slots`)
+- Website (Vercel): https://galipark-web-api.vercel.app. The site is on a different domain than the API, so `web/.env.production` sets `VITE_API_URL`, and the API's `CORS_ORIGIN` must contain the site address.
+- App: release builds use the Render API automatically (`app/src/api/client.ts`, `app/eas.json`). In development it uses your own computer.
