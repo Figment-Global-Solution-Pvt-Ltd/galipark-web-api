@@ -1,5 +1,4 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import Constants from "expo-constants";
 
 // The one place the app talks HTTP to the GaliPark server (Node + Postgres, see /server).
 
