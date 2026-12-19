@@ -6,18 +6,14 @@ import Constants from "expo-constants";
 /**
  * Where the API lives.
  *  1. EXPO_PUBLIC_API_URL if set (.env file, or EAS build profile) - always used for hosted builds, e.g. https://api.galipark.in
- *  2. in development, the same computer that runs Metro, on port 4000 (so you never type your IP)
- *  3. otherwise (a release build) the hosted API below
+ *  2. otherwise the hosted API below, in development and in release builds alike.
+ *     To use the API on your own Mac instead: EXPO_PUBLIC_API_URL=http://<your-mac-ip>:4000
  */
 export const HOSTED_API = 'https://galipark-api.onrender.com';
 
 export function apiBase(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return fromEnv.replace(/\/$/, "");
-  if (__DEV__) {
-    const host = Constants.expoConfig?.hostUri?.split(':')[0];
-    return host ? `http://${host}:4000` : 'http://localhost:4000';
-  }
   return HOSTED_API;
 }
 

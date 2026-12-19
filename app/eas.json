@@ -5,7 +5,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "http://10.214.193.241:4000" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://galipark-api.onrender.com" }
     },
     "preview": {
       "distribution": "internal",
