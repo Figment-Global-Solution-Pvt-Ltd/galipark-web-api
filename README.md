@@ -1,5 +1,7 @@
 # GaliPark: website + API + database
 
+> **New teammate or new Claude session? Read [CLAUDE.md](CLAUDE.md) first.** It explains what GaliPark is, why it exists, what is built, what is not verified, and how to work here.
+
 Parking in Nagpur side lanes: scan a QR at a slot, pick a vehicle and time, the slot shows occupied for everyone.
 
 | Folder | What | Stack |
