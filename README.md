@@ -12,7 +12,7 @@ Parking in Nagpur side lanes: scan a QR at a slot, pick a vehicle and time, the 
 | `app/` | Android/iOS app (Expo SDK 58, React Native, TypeScript). Not hosted on the server, built as an APK with EAS. | Expo |
 | `docs/` | Hosting and troubleshooting guides | |
 
-**Hosting? Start with [docs/DEVOPS.md](docs/DEVOPS.md).** All configuration is environment based: see `server/.env.example`. No secrets are in this repo.
+**Hosting? Start with [docs/DEVOPS.md](docs/DEVOPS.md).** All configuration is environment based: see `server/.env.example`. Credentials for the team are in `CLAUDE.md` section 9a, so **this repo must stay private**.
 
 ## Quick start (local)
 
