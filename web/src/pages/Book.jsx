@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Bell, Bike, CarFront, ChevronRight, EyeOff, Flag, Footprints, Navigation, Plus, QrCode, ShieldCheck } from 'lucide-react';
 import LaneMap, { LaneLegend } from '@/components/LaneMap';
+import ConfirmFree from '@/components/ConfirmFree';
+import SuggestPhoto from '@/components/SuggestPhoto';
 import ReportSheet from '@/components/ReportSheet';
 import VehicleForm from '@/components/VehicleForm';
 import LaneSurvey from '@/components/LaneSurvey';
@@ -259,7 +261,7 @@ export default function Book() {
                   <h2>{`${t('bay', { n: slot.label })}, ${lane?.name}`}</h2>
                   <p className="muted small">{areaOf(slot)?.name} · <Footprints size={13} aria-hidden /> {t('walkMin', { n: slot.walkMin })} · {slot.distanceM} m</p>
                 </div>
-                <StatusPill status={state.status} />
+                <StatusPill status={state.status} probably={state.probably} />
               </div>
               <Fresh at={slot.updatedAt} className="fresh-block" />
               <div className="verified">
@@ -270,6 +272,8 @@ export default function Book() {
                 </div>
               </div>
               {lane?.surveyed ? <LaneSurvey laneId={lane.id} /> : null}
+              <ConfirmFree slot={slot} state={state} />
+              {lane ? <SuggestPhoto laneId={lane.id} /> : null}
               <dl className="facts">
                 <div><dt>{t('openHours')}</dt><dd>{slot.hours}</dd></div>
                 <div><dt>{t('price')}</dt><dd>{slot.pricePerHour > 0 ? `${rupee(slot.pricePerHour)}${t('perHour')}` : t('freeOfCost')}</dd></div>

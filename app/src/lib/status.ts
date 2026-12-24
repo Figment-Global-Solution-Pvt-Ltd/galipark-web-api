@@ -2,6 +2,12 @@ import { colors } from '@/theme';
 import type { Session, Slot, SlotState, Status } from '@/types';
 
 export const GRACE_MS = 10 * 60 * 1000;
+export const FRESH_MS = 45 * 60 * 1000; // same as the server's freshMin
+
+/** A free slot nobody has confirmed lately is only "probably free". */
+export function isProbablyFree(slot: Slot, state: SlotState, now: number): boolean {
+  return state.status === 'free' && !(slot.confirmedAt && now - slot.confirmedAt <= FRESH_MS);
+}
 
 /**
  * A slot is free unless a session is running on it.

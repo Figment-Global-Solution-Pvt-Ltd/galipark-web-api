@@ -37,6 +37,13 @@ export const streamUrl = () => `${BASE}/api/stream`;
 /** The address of a lane photo (the API serves the picture itself). */
 export const photoUrl = (id) => `${BASE}/api/photos/${id}`;
 
+/** A photo that is still waiting for review: only the admin may see it, so it is fetched with the key and shown from memory. */
+export async function adminPhotoBlobUrl(id) {
+  const res = await fetch(`${BASE}/api/admin/photos/${id}/raw`, { headers: { 'X-Admin-Key': getAdminKey() } });
+  if (!res.ok) throw new ApiError(res.status, 'UNKNOWN', 'Could not load the photo');
+  return URL.createObjectURL(await res.blob());
+}
+
 /** request('/api/slots') -> parsed JSON. Options: { method, body, device } */
 export async function request(path, { method = 'GET', body, device } = {}) {
   const headers = { 'X-Device-Id': device ?? getDeviceId() };

@@ -7,7 +7,8 @@ import { Plate } from '@/components/Plate';
 import { Fresh, SlotRow, useStatusText } from '@/components/SlotRow';
 import { Button, EmptyState, Header, Screen, SectionTitle } from '@/components/ui';
 import { fmtTime, inMinutes, rupee } from '@/lib/format';
-import { tone } from '@/lib/status';
+import { isProbablyFree, tone } from '@/lib/status';
+import { useToast } from '@/components/Toast';
 import { useNow, useSlotState, useStore, useT } from '@/store/AppStore';
 import { colors, fonts, radius, type } from '@/theme';
 
@@ -25,9 +26,10 @@ export default function SlotScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const t = useT();
   const now = useNow();
-  const { slots, lanes, areas } = useStore();
+  const { slots, lanes, areas, actions } = useStore();
   const stateOf = useSlotState();
   const statusText = useStatusText();
+  const toast = useToast();
   const slot = slots.find((s) => s.id === id);
 
   if (!slot) {
@@ -101,7 +103,7 @@ export default function SlotScreen() {
         <View style={[styles.banner, { backgroundColor: m.bg }]}>
           <Ionicons name={m.icon} size={28} color={m.fg} />
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[type.h2, { color: m.fg }]}>{statusText(st)}</Text>
+            <Text style={[type.h2, { color: m.fg }]}>{isProbablyFree(slot, st, now) ? t('stProbablyFree') : statusText(st)}</Text>
             <Text style={[type.body, { color: colors.ink2 }]}>{detail}</Text>
           </View>
           {st.session && st.status !== 'free' ? <Plate number={st.session.plate} masked size="sm" /> : null}
@@ -109,6 +111,29 @@ export default function SlotScreen() {
         <View style={{ marginTop: 8 }}>
           <Fresh at={slot.updatedAt} />
         </View>
+
+        {st.status === 'free' || st.status === 'reported' ? (
+          <View style={styles.confirm}>
+            <Text style={type.h3}>{t('confirmTitle')}</Text>
+            <Text style={type.small}>{t('confirmBody')}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
+              <Pressable
+                style={[styles.confirmBtn, { borderColor: colors.free }]}
+                onPress={async () => (await actions.reportSlot(slot.id, 'free')) && toast(t('confirmThanks'))}
+              >
+                <Ionicons name="checkmark" size={18} color={colors.free} />
+                <Text style={[type.body, { color: colors.free, fontFamily: fonts.bold }]}>{t('confirmYes')}</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.confirmBtn, { borderColor: colors.busy }]}
+                onPress={async () => (await actions.reportSlot(slot.id, 'occupied')) && toast(t('confirmTaken'))}
+              >
+                <Ionicons name="close" size={18} color={colors.busy} />
+                <Text style={[type.body, { color: colors.busy, fontFamily: fonts.bold }]}>{t('confirmNo')}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.grid}>
           <Info icon="pricetag" label={t('price')} value={slot.pricePerHour > 0 ? `${rupee(slot.pricePerHour)}${t('perHour')}` : t('freeOfCost')} />
@@ -152,6 +177,8 @@ export default function SlotScreen() {
 
 const styles = StyleSheet.create({
   flag: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  confirm: { marginTop: 14, backgroundColor: colors.freeSoft, borderRadius: radius.card, padding: 14, gap: 4 },
+  confirmBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: radius.row, borderWidth: 1.5, backgroundColor: '#FFFFFF', paddingHorizontal: 8 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.card, padding: 16, marginTop: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   info: { width: '48%', flexGrow: 1, backgroundColor: '#FFFFFF', borderRadius: radius.row, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 4 },

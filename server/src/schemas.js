@@ -19,7 +19,7 @@ export const slotsQuery = z.object({
 export const lanesQuery = z.object({ areaId: areaId.optional() });
 
 export const reportBody = z.object({
-  reason: z.enum(['occupied', 'blocked', 'sign', 'overstay', 'other']),
+  reason: z.enum(['occupied', 'free', 'blocked', 'sign', 'overstay', 'other']),
 });
 
 export const addVehicleBody = z.object({

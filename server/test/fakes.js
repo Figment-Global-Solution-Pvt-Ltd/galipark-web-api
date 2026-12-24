@@ -63,15 +63,19 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
     surveys: {
       find: async (laneId) => state.surveys.get(laneId) ?? null,
       save: async (s) => { state.surveys.set(s.laneId, s); return s; },
-      listPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId).map(({ bytes, ...meta }) => meta),
-      countPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId).length,
-      addPhoto: async (p) => { const row = { id: nextId('p'), createdAt: new Date(), ...p }; state.photos.push(row); const { bytes, ...meta } = row; return meta; },
+      listPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId && (p.status ?? 'approved') === 'approved').map(({ bytes, ...meta }) => meta),
+      countPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId && (p.status ?? 'approved') === 'approved').length,
+      addPhoto: async (p) => { const row = { id: nextId('p'), createdAt: new Date(), status: 'approved', ...p }; state.photos.push(row); const { bytes, ...meta } = row; return meta; },
+      listPending: async () => state.photos.filter((p) => p.status === 'pending').map(({ bytes, ...meta }) => meta),
+      countPendingByLane: async (laneId) => state.photos.filter((p) => p.laneId === laneId && p.status === 'pending').length,
+      countPendingByDevice: async (d, since) => state.photos.filter((p) => p.submittedBy === d && p.status === 'pending' && p.createdAt >= since).length,
+      approvePhoto: async (id) => { const p = state.photos.find((x) => x.id === id); if (!p) return null; p.status = 'approved'; const { bytes, ...meta } = p; return meta; },
       photoData: async (id) => state.photos.find((p) => p.id === id) ?? null,
       deletePhoto: async (id) => { const n = state.photos.length; state.photos = state.photos.filter((p) => p.id !== id); return state.photos.length < n; },
     },
     reports: {
       create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },
-      listSince: async (codes, since) => state.reports.filter((r) => ['occupied', 'blocked', 'sign'].includes(r.reason) && codes.includes(r.slotCode) && r.createdAt >= since),
+      listSince: async (codes, since) => state.reports.filter((r) => ['occupied', 'free', 'blocked', 'sign'].includes(r.reason) && codes.includes(r.slotCode) && r.createdAt >= since),
     },
   };
 }

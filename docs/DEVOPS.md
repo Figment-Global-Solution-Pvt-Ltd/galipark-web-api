@@ -222,6 +222,8 @@ Built by the app developer with EAS: `npx eas-cli build -p android --profile pre
 
 ## 11. Known limits (so nobody is surprised)
 
+- Photos suggested by local people wait in the database until the team approves them (Admin > Photo review), so the database grows by at most about 100 KB per photo; reject junk to keep it small.
+- Browsers allow only 6 connections per site over HTTP/1.1, and each open tab keeps one for the live stream (hidden tabs release it). Serve the API over HTTP/2 (Render, Vercel, nginx with `http2` all do) and this never matters.
 - Single API instance (see 4.4). Fine for hundreds of users, not designed for horizontal scaling yet. The live stream (`/api/stream`, Server-Sent Events) keeps its "something changed" nudges in that one process's memory; each open website holds one long connection (limit 1000). With more instances, screens on another instance fall back to their 30 s safety refresh.
 - No migrations tooling, no automatic backups, no staging environment.
 - QR code location check (is the user really at the slot?) is not built.

@@ -145,7 +145,7 @@ export default function MapPage() {
                     {bays.map(({ slot, state }) => (
                       <Link key={slot.id} to={`/book/${slot.id}`} className="map-bay">
                         <b>{slot.label}</b>
-                        <StatusPill status={state.status} />
+                        <StatusPill status={state.status} probably={state.probably} />
                         <span className="small">{slot.pricePerHour > 0 ? rupee(slot.pricePerHour) : t('freeOfCost')}</span>
                       </Link>
                     ))}

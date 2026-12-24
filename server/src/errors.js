@@ -14,6 +14,7 @@ export class ApiError extends Error {
 export const badRequest = (code, message, details) => new ApiError(400, code, message, details);
 export const unauthorized = (code, message) => new ApiError(401, code, message);
 export const notFound = (code, message) => new ApiError(404, code, message);
+export const tooMany = (code, message) => new ApiError(429, code, message);
 export const conflict = (code, message) => new ApiError(409, code, message);
 
 /** Used by repositories that are not connected to a database yet. */

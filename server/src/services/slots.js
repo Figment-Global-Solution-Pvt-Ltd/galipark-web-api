@@ -22,21 +22,29 @@ export function createSlotsService({ repos, clock }) {
       repos.reports.listSince(codes, new Date(now.getTime() - (config.rules.quarantineWindowMin + config.rules.quarantineMin) * MIN)),
     ]);
     const sessionOf = new Map(sessions.map((s) => [s.slotCode, s]));
-    const reportedUntil = new Map();
     const lastAt = new Map(lastSession);
+    const occupiedAt = new Map(); // newest "looks free but a vehicle is there" report
+    const freeAt = new Map(); // newest "yes, still free" tap
     const byCode = new Map();
+    const newest = (map, code, at) => (!map.has(code) || at > map.get(code)) && map.set(code, at);
     for (const r of reports) {
       if (!byCode.has(r.slotCode)) byCode.set(r.slotCode, []);
       byCode.get(r.slotCode).push(r);
-      if (!lastAt.has(r.slotCode) || r.createdAt > lastAt.get(r.slotCode)) lastAt.set(r.slotCode, r.createdAt);
-      if (r.reason !== 'occupied') continue;
-      const until = new Date(r.createdAt.getTime() + config.rules.reportMin * MIN);
-      if (!reportedUntil.has(r.slotCode) || until > reportedUntil.get(r.slotCode)) reportedUntil.set(r.slotCode, until);
+      newest(lastAt, r.slotCode, r.createdAt);
+      if (r.reason === 'occupied') newest(occupiedAt, r.slotCode, r.createdAt);
+      if (r.reason === 'free') newest(freeAt, r.slotCode, r.createdAt);
     }
-    return slots.map((slot) => ({
-      slot,
-      state: { ...slotState(slot, sessionOf.get(slot.code), now, reportedUntil.get(slot.code), quarantineUntil(byCode.get(slot.code) ?? [], now)), lastActivityAt: lastAt.get(slot.code) ?? null },
-    }));
+    return slots.map((slot) => {
+      // a "still free" tap that is newer than an "occupied" report cancels it: the latest word from the street wins
+      const occ = occupiedAt.get(slot.code);
+      const reportedUntil = occ && !(freeAt.get(slot.code) > occ) ? new Date(occ.getTime() + config.rules.reportMin * MIN) : undefined;
+      const state = slotState(slot, sessionOf.get(slot.code), now, reportedUntil, quarantineUntil(byCode.get(slot.code) ?? [], now));
+      // when did we last KNOW it was free: someone left, or someone tapped "still free". A lapsed "occupied" report proves nothing.
+      const sessionAt = lastSession.get(slot.code);
+      const confirmedAt = [sessionAt, freeAt.get(slot.code)].filter(Boolean).sort((x, y) => y - x)[0] ?? null;
+      const confidence = state.status !== 'free' ? null : confirmedAt && now - confirmedAt <= config.rules.freshMin * MIN ? 'confirmed' : 'unconfirmed';
+      return { slot, state: { ...state, lastActivityAt: lastAt.get(slot.code) ?? null, confirmedAt, confidence } };
+    });
   }
 
   return {
@@ -67,9 +75,17 @@ export function createSlotsService({ repos, clock }) {
     async report(code, { deviceId, reason }) {
       const slot = await repos.slots.findByCode(code);
       if (!slot) throw notFound('SLOT_NOT_FOUND', `No slot with code ${code}`);
-      await repos.reports.create({ slotCode: code, deviceId, reason, createdAt: clock() });
+      const now = clock();
+      if (reason === 'free') {
+        // "Yes, still free" only counts when nobody is booked there, and once per phone per few minutes
+        const [{ state }] = await withState([slot]);
+        const busy = ['occupied', 'soon', 'over'].includes(state.status);
+        const recent = await repos.reports.listSince([code], new Date(now.getTime() - config.rules.confirmDedupeMin * MIN));
+        if (busy || recent.some((r) => r.reason === 'free' && r.deviceId === deviceId)) return { ok: true, counted: false, markedOccupied: false, slotPaused: false };
+      }
+      await repos.reports.create({ slotCode: code, deviceId, reason, createdAt: now });
       const [{ state }] = await withState([slot]);
-      return { ok: true, markedOccupied: reason === 'occupied', slotPaused: state.status === 'blocked' };
+      return { ok: true, counted: true, markedOccupied: reason === 'occupied', slotPaused: state.status === 'blocked' };
     },
   };
 }

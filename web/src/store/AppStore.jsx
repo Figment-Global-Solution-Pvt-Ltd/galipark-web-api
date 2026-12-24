@@ -86,13 +86,31 @@ export function StoreProvider({ children }) {
   // the browser reconnects by itself and, until it does, the 8 second poll below keeps the screen fresh.
   useEffect(() => {
     if (typeof EventSource === "undefined") return undefined;
-    const source = new EventSource(streamUrl());
-    source.onopen = () => setLive(true);
-    source.onerror = () => setLive(false);
-    source.addEventListener("change", () => document.visibilityState === "visible" && refresh());
-    return () => {
-      source.close();
+    let source = null;
+    const open = () => {
+      if (source) return;
+      source = new EventSource(streamUrl());
+      source.onopen = () => setLive(true);
+      source.onerror = () => setLive(false);
+      source.addEventListener("change", () => refresh());
+    };
+    const close = () => {
+      source?.close();
+      source = null;
       setLive(false);
+    };
+    // a tab nobody is looking at gives its connection back (browsers allow only a few per site), and catches up when shown again
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        open();
+        refresh();
+      } else close();
+    };
+    if (document.visibilityState === "visible") open();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      close();
     };
   }, [refresh]);
 

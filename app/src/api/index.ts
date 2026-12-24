@@ -7,11 +7,12 @@ import type { Area, Lane, Session, Slot, VehicleType, Vehicle } from '@/types';
 const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : undefined);
 
 /** A slot as sent by the server, with its live status and (masked) parked vehicle. */
-export interface ApiSlot extends Omit<Slot, 'id' | 'active' | 'updatedAt'> {
+export interface ApiSlot extends Omit<Slot, 'id' | 'active' | 'updatedAt' | 'confirmedAt'> {
   code: string;
   status: 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked';
   until: string | null;
   updatedAt: string | null;
+  confirmedAt: string | null;
   session: { plate: string; vehicleType: VehicleType; startedAt: string; endsAt: string } | null;
 }
 
@@ -24,8 +25,8 @@ export interface SlotView {
 }
 
 export function mapSlot(s: ApiSlot): SlotView {
-  const { code, status, until, session, upi, updatedAt, ...rest } = s;
-  const slot: Slot = { ...rest, id: code, upi: upi ?? undefined, active: status !== 'paused', updatedAt: ms(updatedAt) };
+  const { code, status, until, session, upi, updatedAt, confirmedAt, ...rest } = s;
+  const slot: Slot = { ...rest, id: code, upi: upi ?? undefined, active: status !== 'paused', updatedAt: ms(updatedAt), confirmedAt: ms(confirmedAt) };
   const other: Session | undefined = session
     ? {
         id: `o_${code}`,

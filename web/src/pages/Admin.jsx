@@ -5,6 +5,7 @@ import { api } from '@/api';
 import { setAdminKey } from '@/api/client';
 import LocationPicker from '@/components/LocationPicker';
 import Plate from '@/components/Plate';
+import PhotoReview from '@/components/PhotoReview';
 import SurveyTab from '@/components/SurveyTab';
 import { Button, Card, Chip, PageHeader, Segmented, Sheet, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
@@ -77,11 +78,13 @@ function Portal({ onSignOut }) {
         { key: 'slots', label: 'Slots' },
         { key: 'places', label: 'Add places' },
         { key: 'survey', label: 'Field survey' },
+        { key: 'photos', label: 'Photo review' },
         { key: 'overview', label: 'Overview' },
       ]} />
       {tab === 'slots' ? <SlotsTab /> : null}
       {tab === 'places' ? <PlacesTab /> : null}
       {tab === 'survey' ? <SurveyTab /> : null}
+      {tab === 'photos' ? <PhotoReview /> : null}
       {tab === 'overview' ? <OverviewTab /> : null}
     </div>
   );

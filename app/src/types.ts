@@ -46,6 +46,8 @@ export interface Slot {
   active: boolean;
   /** last time anyone parked, left or reported here (ms), if ever */
   updatedAt?: number;
+  /** when we last KNEW it was free (someone left or tapped "still free"); free slots older than 45 min are only "probably free" */
+  confirmedAt?: number;
 }
 
 export interface Vehicle {

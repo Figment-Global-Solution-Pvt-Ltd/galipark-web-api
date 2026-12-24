@@ -20,6 +20,7 @@ export function mapSlot(s) {
     id: s.code,
     until: ms(s.until),
     updatedAt: ms(s.updatedAt),
+    confirmedAt: ms(s.confirmedAt),
     session: s.session ? { ...s.session, startedAt: ms(s.session.startedAt), endsAt: ms(s.session.endsAt) } : null,
   };
 }

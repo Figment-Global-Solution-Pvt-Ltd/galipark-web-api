@@ -98,6 +98,10 @@ CREATE TABLE IF NOT EXISTS reports (
 );
 CREATE INDEX IF NOT EXISTS reports_slot_idx ON reports (slot_code, created_at DESC);
 
+-- "free" = a driver tapped "Yes, still free" (community confirmation). Older databases get the wider list here (safe to repeat).
+ALTER TABLE reports DROP CONSTRAINT IF EXISTS reports_reason_check;
+ALTER TABLE reports ADD CONSTRAINT reports_reason_check CHECK (reason IN ('occupied', 'free', 'blocked', 'sign', 'overstay', 'other'));
+
 -- ---------- field survey: real lanes checked on foot, with photos ----------
 -- Photos are small (the browser shrinks them to about 100 KB before upload) and live in the database,
 -- so hosting needs no file storage. Run `npm run db:schema` once after pulling this change (it is safe to repeat).
@@ -124,3 +128,9 @@ CREATE TABLE IF NOT EXISTS lane_photos (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS lane_photos_lane_idx ON lane_photos (lane_id, created_at);
+
+-- ---------- photos suggested by local people ----------
+-- 'pending' photos are invisible to drivers until the team approves them in Admin > Photo review. Photos added by the team are 'approved'.
+ALTER TABLE lane_photos ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'pending'));
+ALTER TABLE lane_photos ADD COLUMN IF NOT EXISTS submitted_by text;
+CREATE INDEX IF NOT EXISTS lane_photos_pending_idx ON lane_photos (status, created_at);

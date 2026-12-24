@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { fmtAgo, fmtTime, rupee } from '@/lib/format';
-import { tone } from '@/lib/status';
+import { isProbablyFree, tone } from '@/lib/status';
 import { useNow, useStore, useT } from '@/store/AppStore';
 import { colors, fonts, radius, type } from '@/theme';
 import type { Slot, SlotState, VehicleType } from '@/types';
@@ -50,7 +50,9 @@ export function SlotRow({ slot, state, onPress }: { slot: Slot; state: SlotState
   const statusText = useStatusText();
   const m = tone(state.status);
   const { lanes } = useStore();
+  const now = useNow();
   const lane = lanes.find((l) => l.id === slot.laneId);
+  const label = isProbablyFree(slot, state, now) ? t('stProbablyFree') : statusText(state);
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.signSoft }]}>
       <View style={[styles.bar, { backgroundColor: m.fg }]} />
@@ -74,7 +76,7 @@ export function SlotRow({ slot, state, onPress }: { slot: Slot; state: SlotState
       </View>
       <View style={styles.right}>
         <Text style={[styles.status, { color: m.fg }]} numberOfLines={2}>
-          {statusText(state)}
+          {label}
         </Text>
         <Ionicons name="chevron-forward" size={18} color={colors.muted} />
       </View>

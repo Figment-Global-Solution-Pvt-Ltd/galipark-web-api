@@ -221,3 +221,77 @@ test('live city: counts agree with the driver screens and the feed hides vehicle
   assert.equal(live.feed[0].type, 'parked');
   assert.ok(!JSON.stringify(live).includes('MH31'));
 });
+
+test('community: "still free" confirms a slot, cancels a stale "occupied" report, and is ignored on a booked slot', async () => {
+  // nobody has said anything yet: free, but only "unconfirmed" (the app shows "Probably free")
+  let s = await svc.slots.getByCode('GP-SIT-015');
+  assert.equal(s.status, 'free');
+  assert.equal(s.confidence, 'unconfirmed');
+
+  const first = await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'free' });
+  assert.equal(first.counted, true);
+  s = await svc.slots.getByCode('GP-SIT-015');
+  assert.equal(s.confidence, 'confirmed');
+  assert.equal(s.confirmedAt, clock().toISOString());
+
+  // the same phone tapping again straight away is ignored
+  assert.equal((await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'free' })).counted, false);
+
+  // it stops being "confirmed" after 45 minutes
+  clock.advance(46);
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).confidence, 'unconfirmed');
+
+  // "taken" marks it busy; a newer "still free" from someone else cancels that
+  await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'occupied' });
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'reported');
+  clock.advance(2);
+  await svc.slots.report('GP-SIT-015', { deviceId: OTHER, reason: 'free' });
+  s = await svc.slots.getByCode('GP-SIT-015');
+  assert.equal(s.status, 'free');
+  assert.equal(s.confidence, 'confirmed');
+
+  // a slot with a running booking cannot be "confirmed free"
+  const car = await addCar();
+  await svc.sessions.start(ME, { slotCode: 'GP-SIT-014', vehicleId: car.id, durationMin: 60 });
+  assert.equal((await svc.slots.report('GP-SIT-014', { deviceId: OTHER, reason: 'free' })).counted, false);
+  assert.equal((await svc.slots.getByCode('GP-SIT-014')).confidence, null);
+});
+
+test('community: someone leaving confirms the slot is free', async () => {
+  const car = await addCar();
+  const started = await svc.sessions.start(ME, { slotCode: 'GP-SIT-014', vehicleId: car.id, durationMin: 30 });
+  clock.advance(10);
+  await svc.sessions.end(ME, started.id);
+  assert.equal((await svc.slots.getByCode('GP-SIT-014')).confidence, 'confirmed');
+});
+
+test('community photos: wait for approval, are limited per phone, and only then show to drivers', async () => {
+  repos = createFakeRepos({ lanes: [{ id: 'L-SIT-3', areaId: 'sitabuldi', name: 'Lane 3', kind: 'public', lat: 1, lng: 1 }] });
+  svc = createServices(repos, clock);
+
+  await assert.rejects(svc.surveys.suggestPhoto('L-SIT-3', ME, { kind: 'other', dataUrl: 'data:text/html;base64,PGI+' }), { code: 'PHOTO_INVALID' });
+  const r = await svc.surveys.suggestPhoto('L-SIT-3', ME, { kind: 'other', dataUrl: TINY_JPEG });
+  assert.equal(r.status, 'pending');
+
+  // hidden from drivers, visible to the admin queue
+  assert.equal((await svc.surveys.get('L-SIT-3')).photos.length, 0);
+  const queue = await svc.surveys.pending();
+  assert.equal(queue.length, 1);
+  assert.equal(queue[0].laneName, 'Lane 3');
+  await assert.rejects(svc.surveys.photo(queue[0].id), { code: 'PHOTO_NOT_FOUND' });
+  assert.equal((await svc.surveys.photo(queue[0].id, { allowPending: true })).mime, 'image/jpeg');
+
+  // one phone can only have 3 waiting
+  await svc.surveys.suggestPhoto('L-SIT-3', ME, { kind: 'other', dataUrl: TINY_JPEG });
+  await svc.surveys.suggestPhoto('L-SIT-3', ME, { kind: 'other', dataUrl: TINY_JPEG });
+  await assert.rejects(svc.surveys.suggestPhoto('L-SIT-3', ME, { kind: 'other', dataUrl: TINY_JPEG }), { code: 'PHOTO_RATE' });
+  await svc.surveys.suggestPhoto('L-SIT-3', OTHER, { kind: 'other', dataUrl: TINY_JPEG }); // someone else can
+
+  // approve one, reject another
+  await svc.surveys.approvePhoto(queue[0].id);
+  assert.equal((await svc.surveys.get('L-SIT-3')).photos.length, 1);
+  assert.equal((await svc.surveys.photo(queue[0].id)).mime, 'image/jpeg');
+  const [next] = await svc.surveys.pending();
+  await svc.surveys.deletePhoto(next.id);
+  assert.equal((await svc.surveys.pending()).length, 2);
+});

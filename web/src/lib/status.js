@@ -3,9 +3,17 @@
 // applies the same time rule (occupied -> frees soon -> time over) to the session it was given.
 
 export const GRACE_MS = 10 * 60 * 1000;
+export const FRESH_MS = 45 * 60 * 1000; // same as the server's freshMin: a free slot stays "confirmed" this long
 
 /** Live state of a slot: { status, until, session }. `slot` comes from the API, `now` from useNow(). */
 export function liveState(slot, now) {
+  const state = baseState(slot, now);
+  // a free slot nobody has confirmed lately is only "probably free"
+  if (state.status === 'free') state.probably = !(slot.confirmedAt && now - slot.confirmedAt <= FRESH_MS);
+  return state;
+}
+
+function baseState(slot, now) {
   if (slot.status === 'paused') return { status: 'paused' };
   if (slot.status === 'blocked' && !slot.session) return now < slot.until ? { status: 'blocked', until: slot.until } : { status: 'free' };
 

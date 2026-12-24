@@ -31,6 +31,14 @@ export function adminRoutes({ admin, city, surveys }) {
   router.post('/lanes/:id/photos', validate({ params: laneIdParam, body: photoBody }), async (req, res) => {
     res.status(201).json({ photo: await surveys.addPhoto(req.valid.params.id, req.valid.body) });
   });
+  // photos suggested by local people
+  router.get('/photos/pending', async (req, res) => res.json({ photos: await surveys.pending() }));
+  router.get('/photos/:id/raw', async (req, res) => {
+    const photo = await surveys.photo(req.params.id, { allowPending: true });
+    res.set({ 'Content-Type': photo.mime, 'Cache-Control': 'no-store', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+    res.send(photo.bytes);
+  });
+  router.post('/photos/:id/approve', async (req, res) => res.json({ photo: await surveys.approvePhoto(req.params.id) }));
   router.delete('/photos/:id', async (req, res) => {
     await surveys.deletePhoto(req.params.id);
     res.status(204).end();

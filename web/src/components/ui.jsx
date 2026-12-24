@@ -81,14 +81,14 @@ export function PageHeader({ title, subtitle, right }) {
 const STATUS_ICON = { free: CheckCircle2, occupied: Timer, soon: Hourglass, over: AlertCircle, reported: Flag, paused: PauseCircle, blocked: Ban };
 
 /** Status is always colour + icon + word, so it works for colour-blind users too. */
-export function StatusPill({ status }) {
+export function StatusPill({ status, probably }) {
   const t = useT();
   const look = STATUS_LOOK[status];
   const Icon = STATUS_ICON[status];
   return (
-    <span className={`pill pill-${look.cls}`}>
+    <span className={`pill pill-${look.cls} ${probably ? 'pill-probably' : ''}`}>
       <Icon size={14} aria-hidden />
-      {t(look.key)}
+      {t(probably ? 'stProbablyFree' : look.key)}
     </span>
   );
 }
@@ -113,7 +113,7 @@ export function LiveBadge() {
   return (
     <span className={`live-badge ${live ? 'is-live' : ''}`} title={live ? t('liveOn') : t('liveOff')}>
       <span className="live-dot" aria-hidden />
-      {live ? t('liveOn') : t('liveOff')}
+      <span className="live-text">{live ? t('liveOn') : t('liveOff')}</span>
     </span>
   );
 }

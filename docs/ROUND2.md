@@ -15,16 +15,22 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 | **Live updates** | web (push), app (refresh every 8 s) | The server pushes a "something changed" nudge (Server-Sent Events, `GET /api/stream`) the moment anyone parks, leaves or reports. Open web screens reload within about 0.3 s. A green pulsing **Live** badge shows the stream is connected; if it drops, the screen falls back to refreshing every 8 s. |
 | **"Updated 5 min ago"** | web and app, every slot | Each slot shows when anyone last parked, left or reported there (`updatedAt`), or "No reports yet". |
 | **Live lanes page** | web `/live` (no sign-in) | Anyone can open it: free bays now, free bays by area with bars, and a feed of "A car parked / left · lane, area · 2 min ago". Vehicle numbers are never shown. Data: `GET /api/live`. |
+| **"Still free?" taps** | web booking page, app slot screen | One tap: **Yes, still free** or **No, it is taken**. "Taken" marks the slot busy for 30 minutes. "Still free" confirms it, and cancels an older "occupied" report (the newest word from the street wins). It is ignored if someone has a running booking there, and the same phone can only count once per 5 minutes. |
+| **"Probably free"** | web and app, every free slot | A free slot is **Confirmed** only if someone parked there, left, or tapped "still free" in the last 45 minutes. Otherwise it shows a dashed **Probably free** instead of a confident "Free". This is the honest middle state: still bookable, but nobody has checked lately. |
+| **Photos from local people** | web booking page; review in Admin > Photo review | Anyone can send a photo of a lane. It stays **hidden** until the team approves it. Limits: 3 waiting photos per phone per day, 10 waiting per lane, real JPEG/PNG/WebP only, 400 KB. Admin sees each photo, then Approve or Reject (rejecting deletes it). Not in the app yet (needs an image-picker library, so a native rebuild). |
 | Blocked status everywhere | web and app | Shown as "Blocked, paused" in three languages. |
 
 ## Deploying this round
 
-- **One small database change:** run `npm run db:schema` on the live database (adds `lane_surveys` and `lane_photos`, safe to repeat). Then deploy the server code and the website.
+- **Database change:** run `npm run db:schema` on the live database (adds `lane_surveys` and `lane_photos`, widens the `reports.reason` list with `free`, and adds `status` and `submitted_by` to `lane_photos`; safe to repeat). Without it, "Yes, still free" and photo suggestions fail with a database error. Then deploy the server code and the website.
 - The API must be redeployed for `/api/city/impact` and the blocked status. The old website and app ignore the new `blocked` status safely only after they are updated too, so deploy all three.
 - The Android app needs a rebuild (new permissions in `app.json`, freshness labels).
 - **Live stream behind a proxy:** nginx must not buffer `/api/stream`. The server sends `X-Accel-Buffering: no`, which nginx respects; with a custom config add `proxy_buffering off; proxy_read_timeout 1h;` to the `/api/` block. Render and Vercel pass it through.
 
 ## Be honest about
+
+- **Community taps are not verified.** Anyone can tap "still free" from anywhere (no GPS check, no sign-in). Safeguards: a booking always wins over a tap, one count per phone per 5 minutes, "taken" only lasts 30 minutes, and two different phones reporting "blocked" pause a slot. A motivated person with many phones could still mislead one slot for a while. For a real pilot add a nearby-only check and a trust score.
+- **Photos need a human to approve them.** Someone on the team must open Admin > Photo review. Reject faces, number plates and wrong places.
 
 - **Kerb metres freed** is an estimate from vehicle sizes, not a measurement on the road. Say so.
 - The impact page counts everything in the database. If the demo data (`npm run db:demo`) is loaded, those fake drivers are counted too. Use a clean database for real pilot numbers.
@@ -34,4 +40,4 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 
 ## Next candidates (not built)
 
-The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a shopkeeper or watchman "lane full" button; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.
+The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a shopkeeper or watchman "lane full" button; photo suggestions in the app; a nearby-only check for community taps; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.

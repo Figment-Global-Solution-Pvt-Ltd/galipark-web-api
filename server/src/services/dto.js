@@ -49,6 +49,8 @@ export const slotDto = (slot, state) => ({
   upi: slot.kind === 'private' ? slot.upi : null,
   status: state.status,
   until: iso(state.until),
+  confirmedAt: iso(state.confirmedAt), // when we last KNEW it was free (someone left, or tapped "still free")
+  confidence: state.confidence ?? null, // free slots only: 'confirmed' (recent) or 'unconfirmed' (shown as "Probably free")
   updatedAt: iso(state.lastActivityAt), // last time anyone parked, left or reported here (null = nothing yet)
   session: state.session ? publicSessionDto(state.session) : null,
 });

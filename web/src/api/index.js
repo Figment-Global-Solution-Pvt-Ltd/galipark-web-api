@@ -50,6 +50,9 @@ export const api = {
   laneSurvey: (laneId) => request(`/api/lanes/${laneId}/survey`),
   saveSurvey: (laneId, body) => request(`/api/admin/lanes/${laneId}/survey`, { method: 'PUT', body }),
   addLanePhoto: async (laneId, kind, dataUrl) => (await request(`/api/admin/lanes/${laneId}/photos`, { method: 'POST', body: { kind, dataUrl } })).photo,
+  suggestPhoto: (laneId, dataUrl) => request(`/api/lanes/${laneId}/photos/suggest`, { method: 'POST', body: { kind: 'other', dataUrl } }),
+  pendingPhotos: async () => (await request('/api/admin/photos/pending')).photos,
+  approvePhoto: (id) => request(`/api/admin/photos/${id}/approve`, { method: 'POST' }),
   deleteLanePhoto: (id) => request(`/api/admin/photos/${id}`, { method: 'DELETE' }),
 
   adminSlots: async () => (await request('/api/admin/slots')).slots.map(mapSlot),

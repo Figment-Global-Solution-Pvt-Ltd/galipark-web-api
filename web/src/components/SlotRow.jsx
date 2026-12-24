@@ -29,7 +29,7 @@ export default function SlotRow({ slot, state }) {
         <Fresh at={slot.updatedAt} />
       </span>
       <span className="slot-side">
-        <StatusPill status={state.status} />
+        <StatusPill status={state.status} probably={state.probably} />
         {state.until && state.status !== 'free' ? <span className="small muted">{fmtTime(state.until)}</span> : null}
       </span>
     </Link>

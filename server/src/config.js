@@ -22,6 +22,10 @@ export const config = {
 
   rules: {
     graceMin: 10, // after the booked time ends a slot shows "frees soon" for this long, then "time over"
+    freshMin: 45, // a free slot counts as "confirmed free" for this long after someone parked, left or tapped "still free"; later it shows "Probably free"
+    confirmDedupeMin: 5, // the same phone tapping "still free" again on the same slot within this time is ignored
+    maxPendingPhotosPerDevice: 3, // photo suggestions a phone can have waiting for review (per 24 h)
+    maxPendingPhotosPerLane: 10,
     reportMin: 30, // "occupied but shows free" report keeps a slot marked busy for this long
     quarantineReports: 2, // this many different devices reporting "blocked" or "wrong sign" ...
     quarantineWindowMin: 30, // ... within this many minutes ...
