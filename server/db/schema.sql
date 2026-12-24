@@ -97,3 +97,30 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS reports_slot_idx ON reports (slot_code, created_at DESC);
+
+-- ---------- field survey: real lanes checked on foot, with photos ----------
+-- Photos are small (the browser shrinks them to about 100 KB before upload) and live in the database,
+-- so hosting needs no file storage. Run `npm run db:schema` once after pulling this change (it is safe to repeat).
+
+CREATE TABLE IF NOT EXISTS lane_surveys (
+  lane_id          text PRIMARY KEY REFERENCES lanes(id) ON DELETE CASCADE,
+  surveyed_at      timestamptz NOT NULL DEFAULT now(),
+  surveyor         text NOT NULL DEFAULT '',                -- who walked the lane
+  width_m          numeric(4,1),                             -- usable width between kerbs, metres
+  lit              text NOT NULL DEFAULT 'unsure' CHECK (lit IN ('yes', 'no', 'unsure')),   -- street light at night
+  no_parking_sign  boolean NOT NULL DEFAULT false,           -- is there a no-parking sign? (then it must NOT be listed)
+  fits_car         boolean NOT NULL DEFAULT false,
+  fits_bike        boolean NOT NULL DEFAULT true,
+  entrance_note    text NOT NULL DEFAULT '',                 -- "enter from the pharmacy side, one way"
+  notes            text NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS lane_photos (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lane_id     text NOT NULL REFERENCES lanes(id) ON DELETE CASCADE,
+  kind        text NOT NULL CHECK (kind IN ('entrance', 'side', 'night', 'sign', 'other')),
+  mime        text NOT NULL CHECK (mime IN ('image/jpeg', 'image/png', 'image/webp')),
+  bytes       bytea NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS lane_photos_lane_idx ON lane_photos (lane_id, created_at);

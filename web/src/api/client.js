@@ -31,6 +31,9 @@ export const DEMO_HOST_NAME = 'Kulkarni Residence';
 export const getAdminKey = () => sessionStorage.getItem('galipark.adminKey') ?? '';
 export const setAdminKey = (key) => (key ? sessionStorage.setItem('galipark.adminKey', key) : sessionStorage.removeItem('galipark.adminKey'));
 
+/** The address of a lane photo (the API serves the picture itself). */
+export const photoUrl = (id) => `${BASE}/api/photos/${id}`;
+
 /** request('/api/slots') -> parsed JSON. Options: { method, body, device } */
 export async function request(path, { method = 'GET', body, device } = {}) {
   const headers = { 'X-Device-Id': device ?? getDeviceId() };

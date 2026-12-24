@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { requireAdmin } from '../middleware/adminAuth.js';
 import { validate } from '../middleware/validate.js';
-import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, slotCodeParam } from '../schemas.js';
+import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, laneIdParam, photoBody, slotCodeParam, surveyBody } from '../schemas.js';
 
 /** Everything the admin portal needs. All routes need the admin key. */
-export function adminRoutes({ admin, city }) {
+export function adminRoutes({ admin, city, surveys }) {
   const router = Router();
   router.use(requireAdmin);
 
@@ -21,6 +21,18 @@ export function adminRoutes({ admin, city }) {
   });
   router.delete('/slots/:code', validate({ params: slotCodeParam }), async (req, res) => {
     await admin.deleteSlot(req.valid.params.code);
+    res.status(204).end();
+  });
+
+  // field survey
+  router.put('/lanes/:id/survey', validate({ params: laneIdParam, body: surveyBody }), async (req, res) => {
+    res.json(await surveys.save(req.valid.params.id, req.valid.body));
+  });
+  router.post('/lanes/:id/photos', validate({ params: laneIdParam, body: photoBody }), async (req, res) => {
+    res.status(201).json({ photo: await surveys.addPhoto(req.valid.params.id, req.valid.body) });
+  });
+  router.delete('/photos/:id', async (req, res) => {
+    await surveys.deletePhoto(req.params.id);
     res.status(204).end();
   });
 

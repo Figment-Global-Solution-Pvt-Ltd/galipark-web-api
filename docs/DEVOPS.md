@@ -91,6 +91,7 @@ npm start                  # listens on PORT. Run under a process manager (4.4).
 Notes:
 - `db:seed` is **idempotent** (it updates the same rows). `db:demo` **replaces** the fake drivers' sessions each time it runs, re-run it before a demo so the lanes look busy.
 - **Never run `npm run db:reset` in production.** It drops every table.
+- **Updating an existing database:** after pulling a new version run `npm run db:schema` again. It only creates what is missing (the field survey added tables `lane_surveys` and `lane_photos`). Lane photos live in the database (about 100 KB each), so include them in backups.
 - There is no migration tool yet. `db/schema.sql` uses `CREATE TABLE IF NOT EXISTS`, so a later schema change needs a manual SQL change. Ask the developer for the SQL.
 - Tests (optional, they need a database and **write test rows**, run against a copy, not production): `npm test`.
 

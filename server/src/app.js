@@ -13,6 +13,8 @@ export function createApp(services, { databaseReady = false, ping = null } = {})
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigins, allowedHeaders: ['Content-Type', 'X-Device-Id', 'X-Admin-Key'] }));
+  // photo uploads are bigger than ordinary requests (the survey page shrinks them first)
+  app.use('/api/admin/lanes/:id/photos', express.json({ limit: '900kb' }));
   app.use(express.json({ limit: '50kb' }));
 
   // for uptime monitors: 200 when the API (and the database, if there is one) answers, 503 when the database does not

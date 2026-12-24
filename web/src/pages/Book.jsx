@@ -4,6 +4,7 @@ import { Bell, Bike, CarFront, ChevronRight, EyeOff, Flag, Footprints, Navigatio
 import LaneMap, { LaneLegend } from '@/components/LaneMap';
 import ReportSheet from '@/components/ReportSheet';
 import VehicleForm from '@/components/VehicleForm';
+import LaneSurvey from '@/components/LaneSurvey';
 import { Button, Card, Chip, Segmented, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
 import Plate from '@/components/Plate';
@@ -267,6 +268,7 @@ export default function Book() {
                   <p className="small muted">{slot.kind === 'private' ? t('verifiedPrivateBody') : t('verifiedPublicBody')}</p>
                 </div>
               </div>
+              {lane?.surveyed ? <LaneSurvey laneId={lane.id} /> : null}
               <dl className="facts">
                 <div><dt>{t('openHours')}</dt><dd>{slot.hours}</dd></div>
                 <div><dt>{t('price')}</dt><dd>{slot.pricePerHour > 0 ? `${rupee(slot.pricePerHour)}${t('perHour')}` : t('freeOfCost')}</dd></div>

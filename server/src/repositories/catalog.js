@@ -4,7 +4,7 @@ import { conflict } from '../errors.js';
 const area = (r) => ({ id: r.id, name: r.name, landmark: r.landmark, lat: r.lat, lng: r.lng });
 const lane = (r) => ({
   id: r.id, areaId: r.area_id, name: r.name, hint: r.hint, kind: r.kind, host: r.host_name,
-  ownerDeviceId: r.owner_device_id, lat: r.lat, lng: r.lng,
+  ownerDeviceId: r.owner_device_id, lat: r.lat, lng: r.lng, surveyed: r.surveyed ?? false, photoCount: r.photo_count ?? 0,
 });
 
 /** Areas and lanes. */
@@ -16,8 +16,16 @@ export function createCatalogRepository(db) {
     },
 
     async listLanes({ areaId } = {}) {
-      const { rows } = await db.query('SELECT * FROM lanes WHERE ($1::text IS NULL OR area_id = $1) ORDER BY id', [areaId ?? null]);
+      const { rows } = await db.query(
+        `SELECT l.*, EXISTS (SELECT 1 FROM lane_surveys s WHERE s.lane_id = l.id) AS surveyed,
+                (SELECT count(*)::int FROM lane_photos p WHERE p.lane_id = l.id) AS photo_count
+           FROM lanes l WHERE ($1::text IS NULL OR l.area_id = $1) ORDER BY l.id`, [areaId ?? null]);
       return rows.map(lane);
+    },
+
+    /** A survey on foot can correct where the lane really is. */
+    async setLaneLocation(id, lat, lng) {
+      await db.query('UPDATE lanes SET lat = $2, lng = $3 WHERE id = $1', [id, lat, lng]);
     },
 
     async findLane(id) {

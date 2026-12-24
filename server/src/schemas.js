@@ -103,3 +103,26 @@ export const adminSlotPatch = z.object({
 });
 
 export const skipTimeBody = z.object({ minutes: z.number().int().min(1).max(720) });
+
+// ---------- field survey ----------
+
+export const laneIdParam = z.object({ id: z.string().trim().regex(/^L-[A-Z0-9]+-[A-Z0-9]+$/i, 'Lane ids look like L-SIT-3') });
+
+export const surveyBody = z.object({
+  surveyor: z.string().trim().min(2).max(60),
+  widthM: z.number().min(1).max(30).optional(),
+  lit: z.enum(['yes', 'no', 'unsure']),
+  noParkingSign: z.boolean(),
+  fitsCar: z.boolean(),
+  fitsBike: z.boolean(),
+  entranceNote: z.string().trim().max(160).optional(),
+  notes: z.string().trim().max(400).optional(),
+  // where the surveyor stood at the lane entrance (fixes the map pin)
+  lat: z.number().min(-90).max(90).optional(),
+  lng: z.number().min(-180).max(180).optional(),
+});
+
+export const photoBody = z.object({
+  kind: z.enum(['entrance', 'side', 'night', 'sign', 'other']),
+  dataUrl: z.string().max(700 * 1024),
+});

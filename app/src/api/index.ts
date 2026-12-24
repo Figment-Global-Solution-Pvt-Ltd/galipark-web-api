@@ -78,12 +78,20 @@ export interface HostDashboard {
   bookings: HostBooking[];
 }
 
+export interface LaneSurvey {
+  surveyed: boolean;
+  survey: { surveyedAt: string; widthM: number | null; lit: 'yes' | 'no' | 'unsure'; fitsCar: boolean; fitsBike: boolean; noParkingSign: boolean; entranceNote: string } | null;
+  photos: { id: string; kind: string }[];
+}
+
 export const api = {
   time: () => request<{ now: string; demoMode: boolean }>('/api/time'),
   areas: async (): Promise<Area[]> => (await request('/api/areas')).areas,
   lanes: async (): Promise<Lane[]> => (await request('/api/lanes')).lanes,
   slots: async (): Promise<SlotView[]> => (await request('/api/slots')).slots.map(mapSlot),
   report: (code: string, reason: string) => request(`/api/slots/${code}/reports`, { method: 'POST', body: { reason } }),
+
+  laneSurvey: (laneId: string) => request<LaneSurvey>(`/api/lanes/${laneId}/survey`),
 
   vehicles: async (): Promise<Vehicle[]> => (await request('/api/vehicles')).vehicles,
   addVehicle: async (v: { number: string; nickname: string; type: VehicleType }): Promise<Vehicle> => (await request('/api/vehicles', { method: 'POST', body: v })).vehicle,

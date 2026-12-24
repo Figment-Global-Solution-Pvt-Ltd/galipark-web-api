@@ -21,6 +21,9 @@ export interface Lane {
   host?: string;
   lat: number;
   lng: number;
+  /** walked and photographed by the team */
+  surveyed?: boolean;
+  photoCount?: number;
 }
 
 export interface Slot {

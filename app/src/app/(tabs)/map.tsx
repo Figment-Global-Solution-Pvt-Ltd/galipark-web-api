@@ -4,6 +4,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import MapView, { Marker, Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { api, type LaneSurvey } from '@/api';
+import { apiBase } from '@/api/client';
 import { LaneDiagram } from '@/components/LaneDiagram';
 import { SlotRow } from '@/components/SlotRow';
 import { Chip, Segmented } from '@/components/ui';
@@ -76,6 +78,19 @@ export default function MapScreen() {
   const distanceTo = (lane: Lane) => (me ? distanceM(me.latitude, me.longitude, lane.lat, lane.lng) : null);
   const metres = selected ? distanceTo(selected.lane) : null;
 
+  // what the team found when they walked this lane (only lanes that were surveyed)
+  const [survey, setSurvey] = useState<LaneSurvey | null>(null);
+  const surveyedId = selected?.lane.surveyed ? selected.lane.id : null;
+  useEffect(() => {
+    let live = true;
+    setSurvey(null);
+    if (surveyedId) api.laneSurvey(surveyedId).then((s) => live && setSurvey(s)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [surveyedId]);
+  const photo = survey?.photos[0];
+
   const goArea = (id: AreaId) => {
     setAreaId(id);
     const a = areas.find((x) => x.id === id);
@@ -136,7 +151,7 @@ export default function MapScreen() {
             <Text style={type.small}>{`${selected.lane.hint}${metres !== null ? ` · ${prettyDistance(metres)} · ${walkMinutes(metres)} min walk` : ''}`}</Text>
           </View>
           <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 10 }}>
-            <Image source={{ uri: satelliteTileUrl(selected.lane.lat, selected.lane.lng) }} style={styles.photo} resizeMode="cover" accessibilityLabel="Satellite view of the lane" />
+            <Image source={{ uri: photo ? `${apiBase()}/api/photos/${photo.id}` : satelliteTileUrl(selected.lane.lat, selected.lane.lng) }} style={styles.photo} resizeMode="cover" accessibilityLabel="Satellite view of the lane" />
             <View style={{ flex: 1, gap: 8, justifyContent: 'center' }}>
               <Pressable style={styles.link} onPress={() => Linking.openURL(navigateUrl(selected.lane.lat, selected.lane.lng))}>
                 <Ionicons name="navigate" size={16} color={colors.sign} />
@@ -148,6 +163,16 @@ export default function MapScreen() {
               </Pressable>
             </View>
           </View>
+          {survey?.survey ? (
+            <View style={styles.verified}>
+              <Ionicons name="shield-checkmark" size={16} color={colors.free} />
+              <Text style={styles.verifiedText}>
+                {`Field verified ${new Date(survey.survey.surveyedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`}
+                {survey.survey.widthM ? ` · ${survey.survey.widthM} m wide` : ''}
+                {survey.survey.lit === 'yes' ? ' · lit at night' : ''}
+              </Text>
+            </View>
+          ) : null}
           <View style={{ padding: 16 }}>
             <LaneDiagram bays={selected.bays} stateOf={stateOf} onPressBay={(b) => router.push({ pathname: '/slot/[id]', params: { id: b.id } })} />
           </View>
@@ -171,6 +196,8 @@ const styles = StyleSheet.create({
   toolText: { fontFamily: fonts.bold, fontSize: 13, lineHeight: 18, color: colors.sign },
   photo: { width: 120, height: 84, borderRadius: 12, backgroundColor: colors.line },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 36, borderRadius: 12, backgroundColor: colors.signSoft },
+  verified: { flexDirection: 'row', alignItems: 'center', gap: 6, marginHorizontal: 16, marginTop: 10, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: colors.freeSoft, alignSelf: 'flex-start' },
+  verifiedText: { fontFamily: fonts.bold, fontSize: 12, lineHeight: 16, color: colors.free },
   bubble: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 2, borderColor: '#FFFFFF' },
   bubbleText: { color: '#FFFFFF', fontFamily: fonts.black, fontSize: 15, lineHeight: 20 },
   tip: { width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 8, borderLeftColor: 'transparent', borderRightColor: 'transparent', marginTop: -1 },

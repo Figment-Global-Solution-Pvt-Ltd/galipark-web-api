@@ -6,6 +6,7 @@ import { cityRoutes } from './city.js';
 import { demoRoutes } from './demo.js';
 import { hostRoutes } from './host.js';
 import { sessionRoutes } from './sessions.js';
+import { surveyRoutes } from './surveys.js';
 import { vehicleRoutes } from './vehicles.js';
 
 /** Every URL the API has. Add a new feature = add a route file here. */
@@ -16,6 +17,7 @@ export function apiRoutes(services) {
   router.get('/time', (req, res) => res.json({ now: services.clock().toISOString(), demoMode: config.demoMode }));
 
   router.use('/', catalogRoutes(services)); //  /api/areas  /api/lanes  /api/slots ...
+  router.use('/', surveyRoutes(services)); //  /api/lanes/:id/survey  /api/photos/:id
   router.use('/vehicles', vehicleRoutes(services));
   router.use('/sessions', sessionRoutes(services));
   router.use('/host', hostRoutes(services));

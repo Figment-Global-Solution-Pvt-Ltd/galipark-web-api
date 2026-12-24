@@ -45,6 +45,12 @@ export const api = {
     const d = await request('/api/admin/overview');
     return { ...d, overstays: d.overstays.map(mapBooking) };
   },
+  // ---- field survey ----
+  laneSurvey: (laneId) => request(`/api/lanes/${laneId}/survey`),
+  saveSurvey: (laneId, body) => request(`/api/admin/lanes/${laneId}/survey`, { method: 'PUT', body }),
+  addLanePhoto: async (laneId, kind, dataUrl) => (await request(`/api/admin/lanes/${laneId}/photos`, { method: 'POST', body: { kind, dataUrl } })).photo,
+  deleteLanePhoto: (id) => request(`/api/admin/photos/${id}`, { method: 'DELETE' }),
+
   adminSlots: async () => (await request('/api/admin/slots')).slots.map(mapSlot),
   adminCreateArea: async (body) => (await request('/api/admin/areas', { method: 'POST', body })).area,
   adminCreateLane: async (body) => (await request('/api/admin/lanes', { method: 'POST', body })).lane,

@@ -145,3 +145,51 @@ test('host: lists a space, pauses it, and the dashboard adds up real bookings', 
   assert.equal(paused.status, 'paused');
   await assert.rejects(svc.host.updateSlot(ME, 'GP-DHA-102', { active: true }), { code: 'SLOT_NOT_FOUND' }); // not my slot
 });
+
+// ---------- field survey ----------
+
+const TINY_JPEG = 'data:image/jpeg;base64,' + Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]).toString('base64');
+const survey = { surveyor: 'Asha', widthM: 6.5, lit: 'yes', noParkingSign: false, fitsCar: true, fitsBike: true, entranceNote: 'enter from pharmacy side' };
+
+test('survey: needs a real lane, saves the checklist and fixes the map position', async () => {
+  const lane = { id: 'L-SIT-3', areaId: 'sitabuldi', name: 'Lane 3', kind: 'public', lat: 21.1, lng: 79.0 };
+  repos = createFakeRepos({ slots: [carSlot()], lanes: [lane] });
+  svc = createServices(repos, clock);
+
+  await assert.rejects(svc.surveys.save('L-NOPE-1', survey), { code: 'LANE_NOT_FOUND' });
+  assert.equal((await svc.surveys.get('L-SIT-3')).surveyed, false);
+
+  const saved = await svc.surveys.save('L-SIT-3', { ...survey, lat: 21.1468, lng: 79.0856 });
+  assert.equal(saved.surveyed, true);
+  assert.equal(saved.survey.widthM, 6.5);
+  assert.deepEqual([lane.lat, lane.lng], [21.1468, 79.0856]);
+});
+
+test('survey: a lane with a no-parking sign cannot be marked as fitting vehicles', async () => {
+  repos = createFakeRepos({ lanes: [{ id: 'L-SIT-3', areaId: 'sitabuldi', name: 'Lane 3', kind: 'public', lat: 1, lng: 1 }] });
+  svc = createServices(repos, clock);
+  await assert.rejects(svc.surveys.save('L-SIT-3', { ...survey, noParkingSign: true }), { code: 'SURVEY_CONFLICT' });
+  const ok = await svc.surveys.save('L-SIT-3', { ...survey, noParkingSign: true, fitsCar: false, fitsBike: false });
+  assert.equal(ok.survey.noParkingSign, true);
+});
+
+test('survey photos: only real small pictures, at most 8 per lane', async () => {
+  repos = createFakeRepos({ lanes: [{ id: 'L-SIT-3', areaId: 'sitabuldi', name: 'Lane 3', kind: 'public', lat: 1, lng: 1 }] });
+  svc = createServices(repos, clock);
+
+  await assert.rejects(svc.surveys.addPhoto('L-SIT-3', { kind: 'entrance', dataUrl: 'data:text/html;base64,PGI+' }), { code: 'PHOTO_INVALID' });
+  // claims to be a jpeg but is not
+  await assert.rejects(svc.surveys.addPhoto('L-SIT-3', { kind: 'entrance', dataUrl: 'data:image/jpeg;base64,' + Buffer.from('<script>alert(1)</script>').toString('base64') }), { code: 'PHOTO_INVALID' });
+  const big = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8]), Buffer.alloc(500 * 1024)]).toString('base64');
+  await assert.rejects(svc.surveys.addPhoto('L-SIT-3', { kind: 'entrance', dataUrl: big }), { code: 'PHOTO_TOO_BIG' });
+
+  const first = await svc.surveys.addPhoto('L-SIT-3', { kind: 'entrance', dataUrl: TINY_JPEG });
+  assert.equal((await svc.surveys.photo(first.id)).mime, 'image/jpeg');
+  assert.equal((await svc.surveys.get('L-SIT-3')).photos.length, 1);
+
+  for (let i = 0; i < 7; i++) await svc.surveys.addPhoto('L-SIT-3', { kind: 'side', dataUrl: TINY_JPEG });
+  await assert.rejects(svc.surveys.addPhoto('L-SIT-3', { kind: 'side', dataUrl: TINY_JPEG }), { code: 'PHOTO_LIMIT' });
+
+  await svc.surveys.deletePhoto(first.id);
+  await assert.rejects(svc.surveys.photo(first.id), { code: 'PHOTO_NOT_FOUND' });
+});

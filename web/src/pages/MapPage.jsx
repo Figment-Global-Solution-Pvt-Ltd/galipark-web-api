@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import L from 'leaflet';
 import { Circle, CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Bike, CarFront, Eye, LocateFixed, Navigation } from 'lucide-react';
+import LaneSurvey from '@/components/LaneSurvey';
 import { Chip, Segmented, StatusPill } from '@/components/ui';
 import { distanceM, navigateUrl, prettyDistance, satelliteTileUrl, streetViewUrl, walkMinutes } from '@/lib/geo';
 import { rupee } from '@/lib/format';
@@ -134,6 +135,7 @@ export default function MapPage() {
                   <strong>{lane.name} · {areas.find((a) => a.id === lane.areaId)?.name}</strong>
                   <span className="small">{lane.hint}</span>
                   <span className="small"><b className="free-text">{t('freeCount', { n: free })}</b> · {lane.kind === 'private' ? t('private') : t('public')}{metres !== null ? ` · ${prettyDistance(metres)} · ${walkMinutes(metres)} min walk` : ''}</span>
+                  {lane.surveyed ? <LaneSurvey laneId={lane.id} compact /> : null}
                   <div className="map-actions">
                     <a className="map-link" href={navigateUrl(lane.lat, lane.lng)} target="_blank" rel="noreferrer"><Navigation size={14} aria-hidden /> Navigate</a>
                     <a className="map-link" href={streetViewUrl(lane.lat, lane.lng)} target="_blank" rel="noreferrer"><Eye size={14} aria-hidden /> Street View</a>

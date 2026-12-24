@@ -4,6 +4,7 @@ import { createCityService } from './city.js';
 import { createHostService } from './host.js';
 import { createSessionsService } from './sessions.js';
 import { createSlotsService } from './slots.js';
+import { createSurveysService } from './surveys.js';
 import { createVehiclesService } from './vehicles.js';
 
 /** Wires services to repositories. `clock` can be replaced in tests to control time. */
@@ -15,6 +16,7 @@ export function createServices(repos, clock = () => new Date()) {
     sessions: createSessionsService({ repos, slotsService: slots, clock }),
     host: createHostService({ repos, slotsService: slots, clock }),
     city: createCityService({ repos, slotsService: slots, clock }),
+    surveys: createSurveysService({ repos, clock }),
     admin: createAdminService({ repos, slotsService: slots }),
     demo: createDemoService({ repos, slotsService: slots, clock }),
     clock,

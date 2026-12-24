@@ -7,7 +7,7 @@ let counter = 0;
 const nextId = (p) => `${p}_${++counter}`;
 
 export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
-  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [] };
+  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [], surveys: new Map(), photos: [] };
 
   return {
     state,
@@ -15,6 +15,7 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       listAreas: async () => areas,
       listLanes: async ({ areaId } = {}) => lanes.filter((l) => !areaId || l.areaId === areaId),
       findLane: async (id) => lanes.find((l) => l.id === id) ?? null,
+      setLaneLocation: async (id, lat, lng) => Object.assign(lanes.find((l) => l.id === id), { lat, lng }),
       findOrCreateHostLane: async ({ areaId, hostName }) => ({ id: `L-HOST-${areaId}`, areaId, name: 'Home compound', kind: 'private', host: hostName, lat: 21.1, lng: 79.0 }),
     },
     slots: {
@@ -49,6 +50,15 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       listByDevice: async (d, status) => state.sessions.filter((s) => s.deviceId === d && (!status || s.status === status)),
       listBySlotsSince: async (codes, since) => state.sessions.filter((s) => codes.includes(s.slotCode) && s.startedAt >= since),
       listActive: async () => state.sessions.filter((s) => s.status === 'active'),
+    },
+    surveys: {
+      find: async (laneId) => state.surveys.get(laneId) ?? null,
+      save: async (s) => { state.surveys.set(s.laneId, s); return s; },
+      listPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId).map(({ bytes, ...meta }) => meta),
+      countPhotos: async (laneId) => state.photos.filter((p) => p.laneId === laneId).length,
+      addPhoto: async (p) => { const row = { id: nextId('p'), createdAt: new Date(), ...p }; state.photos.push(row); const { bytes, ...meta } = row; return meta; },
+      photoData: async (id) => state.photos.find((p) => p.id === id) ?? null,
+      deletePhoto: async (id) => { const n = state.photos.length; state.photos = state.photos.filter((p) => p.id !== id); return state.photos.length < n; },
     },
     reports: {
       create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },

@@ -65,4 +65,6 @@ export const laneDto = (l) => ({
   host: l.host ?? null,
   lat: l.lat,
   lng: l.lng,
+  surveyed: l.surveyed ?? false, // walked and photographed by the team
+  photoCount: l.photoCount ?? 0,
 });

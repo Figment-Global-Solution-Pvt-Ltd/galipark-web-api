@@ -5,6 +5,7 @@ import { api } from '@/api';
 import { setAdminKey } from '@/api/client';
 import LocationPicker from '@/components/LocationPicker';
 import Plate from '@/components/Plate';
+import SurveyTab from '@/components/SurveyTab';
 import { Button, Card, Chip, PageHeader, Segmented, Sheet, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
 import { useApi } from '@/hooks/useApi';
@@ -75,10 +76,12 @@ function Portal({ onSignOut }) {
       <Segmented value={tab} onChange={setTab} options={[
         { key: 'slots', label: 'Slots' },
         { key: 'places', label: 'Add places' },
+        { key: 'survey', label: 'Field survey' },
         { key: 'overview', label: 'Overview' },
       ]} />
       {tab === 'slots' ? <SlotsTab /> : null}
       {tab === 'places' ? <PlacesTab /> : null}
+      {tab === 'survey' ? <SurveyTab /> : null}
       {tab === 'overview' ? <OverviewTab /> : null}
     </div>
   );

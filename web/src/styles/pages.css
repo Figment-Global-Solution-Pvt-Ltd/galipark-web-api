@@ -259,3 +259,22 @@
   .poster-pole svg { width: 110mm !important; height: 110mm !important; }
   .poster-sticker { page-break-after: auto; display: inline-flex; margin: 3mm; }
 }
+
+/* ---------- field survey ---------- */
+.lane-survey { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--free-soft); width: 100%; }
+.survey-badge { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--free); }
+.survey-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-2); }
+.survey-facts span { display: inline-flex; align-items: center; gap: 4px; }
+.survey-photos { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.survey-photos button { flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; text-align: left; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.survey-photos img { width: 110px; height: 76px; object-fit: cover; border-radius: 10px; background: var(--off-soft); }
+.lane-survey-compact { padding: 8px 10px; }
+.lane-survey-compact .survey-photos img { width: 70px; height: 50px; }
+.survey-big { width: 100%; border-radius: 12px; }
+.survey-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.survey-photos-edit { flex-wrap: wrap; overflow: visible; }
+.survey-thumb { position: relative; width: 104px; display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.survey-thumb img { width: 104px; height: 74px; object-fit: cover; border-radius: 10px; }
+.survey-thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: rgba(15, 27, 45, 0.75); color: #fff; display: grid; place-items: center; }
+.check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.check-row input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--sign); flex: 0 0 auto; }
