@@ -11,11 +11,12 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 | **Stronger map (web)** | `web/src/pages/MapPage.jsx` | Street / Satellite layers, "Near me" with walking radius 250 m / 650 m / 1 km, nearest free lanes strip, popup with a satellite photo of the lane, Navigate and Street View links, walking time. |
 | **Stronger map (app)** | `src/app/(tabs)/map.tsx` | Satellite toggle, "Near me", lane photo, Navigate and Street View, distance and walk time. Needs a **new build** (location permission added in `app.json`). |
 | **QR poster studio** | web `/posters` (Profile > QR poster studio) | Print-ready pole board (A3), counter standee (A5) and bay sticker in English, Hindi and Marathi. |
+| **Field survey tool** | web Admin > Field survey, `docs/FIELD_SURVEY.md` | Walk a real lane, take photos (stored in the database), fix the GPS pin and fill a checklist. Lanes then show "Field verified" with photos on the map, booking page and app. **Needs `npm run db:schema` on the live database** (2 new tables). |
 | Blocked status everywhere | web and app | Shown as "Blocked, paused" in three languages. |
 
 ## Deploying this round
 
-- **No database migration.** Deploy the server code and the website.
+- **One small database change:** run `npm run db:schema` on the live database (adds `lane_surveys` and `lane_photos`, safe to repeat). Then deploy the server code and the website.
 - The API must be redeployed for `/api/city/impact` and the blocked status. The old website and app ignore the new `blocked` status safely only after they are updated too, so deploy all three.
 - The Android app needs a rebuild (new permissions in `app.json`).
 
@@ -28,4 +29,4 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 
 ## Next candidates (not built)
 
-Verified field survey of 10-20 real lanes with photos; a shopkeeper or watchman "lane full" button; a "last confirmed X min ago" freshness label; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.
+The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a shopkeeper or watchman "lane full" button; a "last confirmed X min ago" freshness label; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.
