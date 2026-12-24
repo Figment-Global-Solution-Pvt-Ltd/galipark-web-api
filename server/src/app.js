@@ -3,6 +3,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { config } from './config.js';
+import { publishChange } from './lib/events.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { apiRoutes } from './routes/index.js';
 
@@ -31,6 +32,11 @@ export function createApp(services, { databaseReady = false, ping = null } = {})
   // basic protection against a script hammering the API (QR scans from far away are limited more strictly in production)
   app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: config.rateLimitPerMin, standardHeaders: 'draft-7', legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Please wait a minute.' } } }));
+  // every successful change (park, leave, report, pause ...) nudges the open live screens
+  app.use('/api', (req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'OPTIONS') res.on('finish', () => res.statusCode < 400 && publishChange());
+    next();
+  });
   app.use('/api', apiRoutes(services));
 
   app.use(notFoundHandler);

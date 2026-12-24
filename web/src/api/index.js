@@ -14,6 +14,7 @@ export const api = {
   time: async () => request('/api/time'),
   areas: async () => (await request('/api/areas')).areas,
   lanes: async () => (await request('/api/lanes')).lanes,
+  live: () => request('/api/live'),
   slots: async (filter = {}) => (await request(`/api/slots${qs(filter)}`)).slots.map(mapSlot),
   slot: async (code) => mapSlot((await request(`/api/slots/${code}`)).slot),
   report: (code, reason) => request(`/api/slots/${code}/reports`, { method: 'POST', body: { reason } }),

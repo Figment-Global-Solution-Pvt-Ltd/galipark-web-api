@@ -146,6 +146,14 @@ server {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
   }
+  # live stream (Server-Sent Events): do not buffer, allow long connections
+  location = /api/stream {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_read_timeout 1h;
+  }
   location = /health { proxy_pass http://127.0.0.1:4000; }
 
   location / { try_files $uri /index.html; }
@@ -214,7 +222,7 @@ Built by the app developer with EAS: `npx eas-cli build -p android --profile pre
 
 ## 11. Known limits (so nobody is surprised)
 
-- Single API instance (see 4.4). Fine for hundreds of users, not designed for horizontal scaling yet.
+- Single API instance (see 4.4). Fine for hundreds of users, not designed for horizontal scaling yet. The live stream (`/api/stream`, Server-Sent Events) keeps its "something changed" nudges in that one process's memory; each open website holds one long connection (limit 1000). With more instances, screens on another instance fall back to their 30 s safety refresh.
 - No migrations tooling, no automatic backups, no staging environment.
 - QR code location check (is the user really at the slot?) is not built.
 - Admin auth is one shared key.

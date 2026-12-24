@@ -40,6 +40,50 @@ export function createCityService({ repos, slotsService, clock }) {
       };
     },
 
+    /**
+     * The public "live city" numbers: no sign-in, no vehicle numbers, nothing personal.
+     * Counts come from the same status rule as the driver screens, so they always agree with what a driver sees.
+     */
+    async live() {
+      const now = clock();
+      const [areas, lanes, slots] = await Promise.all([repos.catalog.listAreas(), repos.catalog.listLanes({}), repos.slots.list({ onlyVerified: true })]);
+      const withState = await slotsService.withState(slots);
+      const laneOf = new Map(lanes.map((l) => [l.id, l]));
+      const areaOf = new Map(areas.map((a) => [a.id, a]));
+
+      const isFree = (st) => st === 'free';
+      const isOpen = (st) => st !== 'paused';
+      const byArea = areas.map((a) => {
+        const mine = withState.filter((x) => x.slot.areaId === a.id && isOpen(x.state.status));
+        const free = mine.filter((x) => isFree(x.state.status)).length;
+        return { id: a.id, name: a.name, landmark: a.landmark, free, total: mine.length, freePct: mine.length ? Math.round((free / mine.length) * 100) : 0 };
+      }).filter((a) => a.total > 0).sort((x, y) => y.free - x.free);
+
+      const open = withState.filter((x) => isOpen(x.state.status));
+      const free = open.filter((x) => isFree(x.state.status)).length;
+      const lastAt = withState.map((x) => x.state.lastActivityAt).filter(Boolean).sort((a, b) => b - a)[0] ?? null;
+
+      const since = new Date(now.getTime() - 120 * MIN);
+      const feed = [];
+      for (const s of await repos.sessions.listTouchedSince(since)) {
+        const slot = slots.find((x) => x.code === s.slotCode);
+        if (!slot) continue;
+        const lane = laneOf.get(slot.laneId);
+        const where = { lane: lane?.name ?? slot.label, area: areaOf.get(slot.areaId)?.name ?? '' };
+        if (s.startedAt >= since) feed.push({ type: 'parked', vehicle: s.vehicleType, at: s.startedAt.toISOString(), ...where });
+        if (s.endedAt && s.endedAt >= since) feed.push({ type: 'left', vehicle: s.vehicleType, at: s.endedAt.toISOString(), ...where });
+      }
+      feed.sort((a, b) => b.at.localeCompare(a.at));
+
+      return {
+        at: now.toISOString(),
+        slots: { open: open.length, free, parked: open.length - free - withState.filter((x) => x.state.status === 'blocked').length },
+        lastActivityAt: lastAt ? lastAt.toISOString() : null,
+        areas: byArea,
+        feed: feed.slice(0, 12),
+      };
+    },
+
     async overview() {
       const now = clock();
       const slots = await repos.slots.list({ onlyVerified: true });

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { LaneDiagram } from '@/components/LaneDiagram';
 import { Plate } from '@/components/Plate';
-import { SlotRow, useStatusText } from '@/components/SlotRow';
+import { Fresh, SlotRow, useStatusText } from '@/components/SlotRow';
 import { Button, EmptyState, Header, Screen, SectionTitle } from '@/components/ui';
 import { fmtTime, inMinutes, rupee } from '@/lib/format';
 import { tone } from '@/lib/status';
@@ -105,6 +105,9 @@ export default function SlotScreen() {
             <Text style={[type.body, { color: colors.ink2 }]}>{detail}</Text>
           </View>
           {st.session && st.status !== 'free' ? <Plate number={st.session.plate} masked size="sm" /> : null}
+        </View>
+        <View style={{ marginTop: 8 }}>
+          <Fresh at={slot.updatedAt} />
         </View>
 
         <View style={styles.grid}>

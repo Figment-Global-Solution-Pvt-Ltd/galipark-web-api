@@ -44,6 +44,8 @@ export interface Slot {
   upi?: string;
   verified: boolean;
   active: boolean;
+  /** last time anyone parked, left or reported here (ms), if ever */
+  updatedAt?: number;
 }
 
 export interface Vehicle {

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { AlertCircle, Ban, CheckCircle2, Flag, Hourglass, PauseCircle, Timer } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, Clock, Flag, Hourglass, PauseCircle, Timer } from 'lucide-react';
 import { STATUS_LOOK } from '@/lib/status';
-import { useT } from '@/store/AppStore';
+import { fmtAgo } from '@/lib/format';
+import { useNow, useStore, useT } from '@/store/AppStore';
 
 // Small building blocks used on every page. Styles live in styles/components.css.
 
@@ -102,5 +103,28 @@ export function Sheet({ open, onClose, children, label }) {
         {children}
       </div>
     </div>
+  );
+}
+
+/** A small pulsing "Live" badge: green while the live stream is connected, grey while we fall back to refreshing. */
+export function LiveBadge() {
+  const t = useT();
+  const { live } = useStore();
+  return (
+    <span className={`live-badge ${live ? 'is-live' : ''}`} title={live ? t('liveOn') : t('liveOff')}>
+      <span className="live-dot" aria-hidden />
+      {live ? t('liveOn') : t('liveOff')}
+    </span>
+  );
+}
+
+/** "Updated 5 min ago": when anyone last parked, left or reported on this slot. */
+export function Fresh({ at, className = '' }) {
+  const t = useT();
+  const now = useNow();
+  return (
+    <span className={`fresh ${className}`}>
+      <Clock size={12} aria-hidden /> {at ? t('updatedAt', { when: fmtAgo(t, at, now) }) : t('noActivity')}
+    </span>
   );
 }

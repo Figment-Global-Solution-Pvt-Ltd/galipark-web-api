@@ -5,7 +5,7 @@ import LaneMap, { LaneLegend } from '@/components/LaneMap';
 import ReportSheet from '@/components/ReportSheet';
 import VehicleForm from '@/components/VehicleForm';
 import LaneSurvey from '@/components/LaneSurvey';
-import { Button, Card, Chip, Segmented, StatusPill } from '@/components/ui';
+import { Button, Card, Chip, Fresh, Segmented, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
 import Plate from '@/components/Plate';
 import { extractCode } from '@/data/seed';
@@ -261,6 +261,7 @@ export default function Book() {
                 </div>
                 <StatusPill status={state.status} />
               </div>
+              <Fresh at={slot.updatedAt} className="fresh-block" />
               <div className="verified">
                 <ShieldCheck size={20} aria-hidden />
                 <div>

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { fmtTime, rupee } from '@/lib/format';
+import { fmtAgo, fmtTime, rupee } from '@/lib/format';
 import { tone } from '@/lib/status';
-import { useStore, useT } from '@/store/AppStore';
+import { useNow, useStore, useT } from '@/store/AppStore';
 import { colors, fonts, radius, type } from '@/theme';
 import type { Slot, SlotState, VehicleType } from '@/types';
 import { Meta } from './ui';
@@ -38,6 +38,13 @@ export function useStatusText() {
   };
 }
 
+/** "Updated 5 min ago": when anyone last parked, left or reported on this slot. */
+export function Fresh({ at }: { at?: number }) {
+  const t = useT();
+  const now = useNow();
+  return <Meta icon="time-outline" text={at ? t('updatedAt', { when: fmtAgo(t, at, now) }) : t('noActivity')} />;
+}
+
 export function SlotRow({ slot, state, onPress }: { slot: Slot; state: SlotState; onPress: () => void }) {
   const t = useT();
   const statusText = useStatusText();
@@ -63,6 +70,7 @@ export function SlotRow({ slot, state, onPress }: { slot: Slot; state: SlotState
           <Meta icon="pricetag-outline" text={slot.pricePerHour > 0 ? `${rupee(slot.pricePerHour)}${t('perHour')}` : t('freeOfCost')} />
           <Meta icon="walk-outline" text={t('walkMin', { n: slot.walkMin })} />
         </View>
+        <Fresh at={slot.updatedAt} />
       </View>
       <View style={styles.right}>
         <Text style={[styles.status, { color: m.fg }]} numberOfLines={2}>

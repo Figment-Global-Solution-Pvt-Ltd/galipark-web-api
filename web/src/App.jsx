@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import Layout from '@/components/Layout';
 import Explore from '@/pages/Explore';
+import LiveCity from '@/pages/LiveCity';
 import MapPage from '@/pages/MapPage';
 import Book from '@/pages/Book';
 import Session from '@/pages/Session';
@@ -26,6 +27,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Explore />} />
+        <Route path="/live" element={<LiveCity />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/posters" element={<Posters />} />
         <Route path="/scan" element={<Scan />} />

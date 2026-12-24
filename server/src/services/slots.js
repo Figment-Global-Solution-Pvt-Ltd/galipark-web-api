@@ -16,23 +16,26 @@ export function createSlotsService({ repos, clock }) {
     if (slots.length === 0) return [];
     const now = clock();
     const codes = slots.map((s) => s.code);
-    const [sessions, reports] = await Promise.all([
+    const [sessions, lastSession, reports] = await Promise.all([
       repos.sessions.listActiveBySlots(codes),
+      repos.sessions.lastActivityBySlots(codes),
       repos.reports.listSince(codes, new Date(now.getTime() - (config.rules.quarantineWindowMin + config.rules.quarantineMin) * MIN)),
     ]);
     const sessionOf = new Map(sessions.map((s) => [s.slotCode, s]));
     const reportedUntil = new Map();
+    const lastAt = new Map(lastSession);
     const byCode = new Map();
     for (const r of reports) {
       if (!byCode.has(r.slotCode)) byCode.set(r.slotCode, []);
       byCode.get(r.slotCode).push(r);
+      if (!lastAt.has(r.slotCode) || r.createdAt > lastAt.get(r.slotCode)) lastAt.set(r.slotCode, r.createdAt);
       if (r.reason !== 'occupied') continue;
       const until = new Date(r.createdAt.getTime() + config.rules.reportMin * MIN);
       if (!reportedUntil.has(r.slotCode) || until > reportedUntil.get(r.slotCode)) reportedUntil.set(r.slotCode, until);
     }
     return slots.map((slot) => ({
       slot,
-      state: slotState(slot, sessionOf.get(slot.code), now, reportedUntil.get(slot.code), quarantineUntil(byCode.get(slot.code) ?? [], now)),
+      state: { ...slotState(slot, sessionOf.get(slot.code), now, reportedUntil.get(slot.code), quarantineUntil(byCode.get(slot.code) ?? [], now)), lastActivityAt: lastAt.get(slot.code) ?? null },
     }));
   }
 

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, CircleUserRound, Compass, Loader2, Map, PlusCircle, Ticket, WifiOff } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Toast from '@/components/Toast';
-import { Button, Sheet } from '@/components/ui';
+import { Button, LiveBadge, Sheet } from '@/components/ui';
 import { LANGUAGES, translate } from '@/i18n';
 import { fmtMinutes } from '@/lib/format';
 import { warnMs } from '@/lib/status';
@@ -41,10 +41,12 @@ export default function Layout() {
             {links.map(({ to, label, end, main }) => (
               <NavLink key={to} to={to} end={end} className={main ? 'topnav-main' : ''}>{label}</NavLink>
             ))}
+            <NavLink to="/live">{t('liveCityTitle')}</NavLink>
             <NavLink to="/host">Host</NavLink>
             <NavLink to="/impact">City impact</NavLink>
             <NavLink to="/admin">Admin</NavLink>
           </nav>
+          <LiveBadge />
           <select className="lang-select" value={lang} onChange={(e) => actions.setLang(e.target.value)} aria-label={t('language')}>
             {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
           </select>

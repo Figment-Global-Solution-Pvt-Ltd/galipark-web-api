@@ -1,4 +1,5 @@
 import { api } from "@/api";
+import { streamUrl } from "@/api/client";
 import { SAMPLE_VEHICLES } from "@/data/seed";
 import { translate } from "@/i18n";
 import { errorMessage } from "@/lib/errors";
@@ -16,7 +17,8 @@ import {
 // server call in a small action. Pages call actions and read state, and never talk HTTP themselves.
 
 export const MAX_VEHICLES = 4;
-const REFRESH_MS = 8000;
+const REFRESH_MS = 8000; // safety poll when the live stream is not connected
+const REFRESH_LIVE_MS = 30000; // slower safety poll while it is (the stream says when to reload)
 
 const StoreContext = createContext(null);
 const ClockContext = createContext(Date.now());
@@ -35,6 +37,7 @@ export function StoreProvider({ children }) {
   const [status, setStatus] = useState("loading"); // loading | ready | offline
   const [alert, setAlert] = useState(null); // { sessionId, kind: 'warn' | 'expired' }
   const [toast, setToast] = useState(null);
+  const [live, setLive] = useState(false); // true while the live stream is connected
 
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -74,17 +77,32 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     refreshCatalog().catch(() => {});
     refresh();
-    const id = setInterval(
-      () => document.visibilityState === "visible" && refresh(),
-      REFRESH_MS,
-    );
     const onFocus = () => refresh();
     window.addEventListener("focus", onFocus);
-    return () => {
-      clearInterval(id);
-      window.removeEventListener("focus", onFocus);
-    };
+    return () => window.removeEventListener("focus", onFocus);
   }, [refresh, refreshCatalog]);
+
+  // Live stream: the server nudges us the moment anyone parks, leaves or reports, then we reload. If the stream drops,
+  // the browser reconnects by itself and, until it does, the 8 second poll below keeps the screen fresh.
+  useEffect(() => {
+    if (typeof EventSource === "undefined") return undefined;
+    const source = new EventSource(streamUrl());
+    source.onopen = () => setLive(true);
+    source.onerror = () => setLive(false);
+    source.addEventListener("change", () => document.visibilityState === "visible" && refresh());
+    return () => {
+      source.close();
+      setLive(false);
+    };
+  }, [refresh]);
+
+  useEffect(() => {
+    const id = setInterval(
+      () => document.visibilityState === "visible" && refresh(),
+      live ? REFRESH_LIVE_MS : REFRESH_MS,
+    );
+    return () => clearInterval(id);
+  }, [refresh, live]);
 
   const actions = useMemo(() => {
     const t = (key, vars) => translate(langRef.current, key, vars);
@@ -168,6 +186,7 @@ export function StoreProvider({ children }) {
       status,
       demoMode,
       clockOffset,
+      live,
       alert,
       toast,
       actions,
@@ -182,6 +201,7 @@ export function StoreProvider({ children }) {
       status,
       demoMode,
       clockOffset,
+      live,
       alert,
       toast,
       actions,

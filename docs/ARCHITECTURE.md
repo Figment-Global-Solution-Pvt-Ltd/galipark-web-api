@@ -28,6 +28,8 @@ Computed on every read from the clock, never stored, so no background job exists
 | reported | somebody reported "occupied but shows free", marked busy for 30 minutes |
 | paused | host switched the slot off |
 
+Every slot also carries `updatedAt` (the last time anyone parked, left or reported there). Live screens learn about changes through `GET /api/stream` (Server-Sent Events): after any successful write the server sends a small `change` nudge and the screen re-reads `/api/slots`. See `server/src/lib/events.js`.
+
 The database enforces "one active parking per slot and per vehicle" with unique partial indexes, so two people scanning at the same instant cannot both win (one gets `409 SLOT_NOT_FREE`).
 
 ## The server (`server/`)

@@ -31,6 +31,9 @@ export const DEMO_HOST_NAME = 'Kulkarni Residence';
 export const getAdminKey = () => sessionStorage.getItem('galipark.adminKey') ?? '';
 export const setAdminKey = (key) => (key ? sessionStorage.setItem('galipark.adminKey', key) : sessionStorage.removeItem('galipark.adminKey'));
 
+/** Where the live stream (Server-Sent Events) is. */
+export const streamUrl = () => `${BASE}/api/stream`;
+
 /** The address of a lane photo (the API serves the picture itself). */
 export const photoUrl = (id) => `${BASE}/api/photos/${id}`;
 

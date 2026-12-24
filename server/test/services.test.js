@@ -193,3 +193,31 @@ test('survey photos: only real small pictures, at most 8 per lane', async () => 
   await svc.surveys.deletePhoto(first.id);
   await assert.rejects(svc.surveys.photo(first.id), { code: 'PHOTO_NOT_FOUND' });
 });
+
+test('freshness: a slot says when anyone last parked, left or reported there', async () => {
+  assert.equal((await svc.slots.getByCode('GP-SIT-014')).updatedAt, null); // nothing has happened yet
+
+  const car = await addCar();
+  await svc.sessions.start(ME, { slotCode: 'GP-SIT-014', vehicleId: car.id, durationMin: 60 });
+  const parkedAt = (await svc.slots.getByCode('GP-SIT-014')).updatedAt;
+  assert.equal(parkedAt, clock().toISOString());
+
+  clock.advance(20);
+  const [s] = await svc.sessions.list(ME, 'active');
+  await svc.sessions.end(ME, s.id);
+  assert.equal((await svc.slots.getByCode('GP-SIT-014')).updatedAt, clock().toISOString()); // leaving counts too
+
+  clock.advance(5);
+  await svc.slots.report('GP-SIT-015', { deviceId: OTHER, reason: 'occupied' });
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).updatedAt, clock().toISOString());
+});
+
+test('live city: counts agree with the driver screens and the feed hides vehicle numbers', async () => {
+  const car = await addCar();
+  await svc.sessions.start(ME, { slotCode: 'GP-SIT-014', vehicleId: car.id, durationMin: 60 });
+  const live = await svc.city.live();
+  assert.equal(live.slots.free + live.slots.parked, live.slots.open);
+  assert.equal(live.slots.parked, 1);
+  assert.equal(live.feed[0].type, 'parked');
+  assert.ok(!JSON.stringify(live).includes('MH31'));
+});

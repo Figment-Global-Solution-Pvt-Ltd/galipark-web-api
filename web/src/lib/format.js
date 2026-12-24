@@ -75,3 +75,12 @@ export function plateMask(n) {
   const p = plateParts(n);
   return p.length < 4 ? n : `${p[0]} ${p[1]} •• ${p[3]}`;
 }
+
+/** "just now" / "5 min ago" / "2 h ago" / "3 d ago" in the chosen language. `t` is the translate function from useT(). */
+export function fmtAgo(t, ts, now) {
+  const min = Math.max(0, Math.floor((now - ts) / 60000));
+  if (min < 1) return t('agoNow');
+  if (min < 60) return t('agoMin', { n: min });
+  if (min < 1440) return t('agoHr', { n: Math.floor(min / 60) });
+  return t('agoDay', { n: Math.floor(min / 1440) });
+}

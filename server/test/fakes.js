@@ -50,6 +50,15 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       listByDevice: async (d, status) => state.sessions.filter((s) => s.deviceId === d && (!status || s.status === status)),
       listBySlotsSince: async (codes, since) => state.sessions.filter((s) => codes.includes(s.slotCode) && s.startedAt >= since),
       listActive: async () => state.sessions.filter((s) => s.status === 'active'),
+      lastActivityBySlots: async (codes) => {
+        const m = new Map();
+        for (const s of state.sessions.filter((x) => codes.includes(x.slotCode))) {
+          const at = new Date(Math.max(s.startedAt.getTime(), (s.endedAt ?? s.startedAt).getTime()));
+          if (!m.has(s.slotCode) || at > m.get(s.slotCode)) m.set(s.slotCode, at);
+        }
+        return m;
+      },
+      listTouchedSince: async (since) => state.sessions.filter((s) => s.startedAt >= since || (s.endedAt && s.endedAt >= since)),
     },
     surveys: {
       find: async (laneId) => state.surveys.get(laneId) ?? null,

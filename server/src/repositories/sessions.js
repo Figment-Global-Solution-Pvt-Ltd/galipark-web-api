@@ -54,6 +54,17 @@ export function createSessionsRepository(db) {
 
     listSince: (since) => many('SELECT * FROM sessions WHERE started_at >= $1 ORDER BY started_at', [since]),
 
+    /** the last time anything happened on each slot (someone parked or left): Map(slotCode -> Date) */
+    async lastActivityBySlots(slotCodes) {
+      const { rows } = await db.query(
+        `SELECT slot_code, MAX(GREATEST(started_at, COALESCE(ended_at, started_at))) AS at FROM sessions WHERE slot_code = ANY($1) GROUP BY slot_code`, [slotCodes]);
+      return new Map(rows.map((r) => [r.slot_code, r.at]));
+    },
+
+    /** sessions that started or ended since a moment (for the public activity feed) */
+    listTouchedSince: (since) =>
+      many(`SELECT * FROM sessions WHERE started_at >= $1 OR ended_at >= $1 ORDER BY GREATEST(started_at, COALESCE(ended_at, started_at)) DESC LIMIT 200`, [since]),
+
     listActive: () => many(`SELECT * FROM sessions WHERE status = 'active' ORDER BY ends_at`, []),
   };
 }

@@ -86,3 +86,12 @@ export function plateMask(n: string): string {
   if (p.length < 4) return n;
   return `${p[0]} ${p[1]} •• ${p[3]}`;
 }
+
+/** "just now" / "5 min ago" / "2 h ago" / "3 d ago" (t = translate function). */
+export function fmtAgo(t: (key: any, vars?: Record<string, string | number>) => string, ts: number, now: number): string {
+  const min = Math.max(0, Math.floor((now - ts) / 60000));
+  if (min < 1) return t('agoNow');
+  if (min < 60) return t('agoMin', { n: min });
+  if (min < 1440) return t('agoHr', { n: Math.floor(min / 60) });
+  return t('agoDay', { n: Math.floor(min / 1440) });
+}

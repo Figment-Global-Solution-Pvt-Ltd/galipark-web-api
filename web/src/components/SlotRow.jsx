@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Footprints, Home, Landmark } from 'lucide-react';
-import { StatusPill } from '@/components/ui';
+import { Fresh, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
 import { fmtTime, rupee } from '@/lib/format';
 import { useCatalog, useT } from '@/store/AppStore';
@@ -26,6 +26,7 @@ export default function SlotRow({ slot, state }) {
         <span className="muted small">
           <KindIcon size={13} aria-hidden /> {slot.kind === 'private' ? t('private') : t('public')} · {price}
         </span>
+        <Fresh at={slot.updatedAt} />
       </span>
       <span className="slot-side">
         <StatusPill status={state.status} />
