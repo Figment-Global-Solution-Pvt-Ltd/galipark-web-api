@@ -52,6 +52,8 @@ export function createSessionsRepository(db) {
     listBySlotsSince: (slotCodes, since) =>
       many('SELECT * FROM sessions WHERE slot_code = ANY($1) AND started_at >= $2 ORDER BY started_at DESC', [slotCodes, since]),
 
+    listSince: (since) => many('SELECT * FROM sessions WHERE started_at >= $1 ORDER BY started_at', [since]),
+
     listActive: () => many(`SELECT * FROM sessions WHERE status = 'active' ORDER BY ends_at`, []),
   };
 }

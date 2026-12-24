@@ -40,6 +40,7 @@ export const api = {
 
   // ---- admin and city (need the admin key) ----
   adminCheck: () => request('/api/admin/check'),
+  cityImpact: () => request('/api/city/impact'),
   cityOverview: async () => {
     const d = await request('/api/admin/overview');
     return { ...d, overstays: d.overstays.map(mapBooking) };

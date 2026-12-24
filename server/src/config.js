@@ -17,9 +17,15 @@ export const config = {
   rateLimitPerMin: Number(process.env.RATE_LIMIT_PER_MIN) || 600,
   autoVerifyHostSlots: (process.env.AUTO_VERIFY_HOST_SLOTS ?? 'true') === 'true',
 
+  // rough sizes used to turn parked vehicles into kerb length freed (metres of main-road kerb per vehicle)
+  kerbMetres: { car: 5.0, bike: 1.8 },
+
   rules: {
     graceMin: 10, // after the booked time ends a slot shows "frees soon" for this long, then "time over"
     reportMin: 30, // "occupied but shows free" report keeps a slot marked busy for this long
+    quarantineReports: 2, // this many different devices reporting "blocked" or "wrong sign" ...
+    quarantineWindowMin: 30, // ... within this many minutes ...
+    quarantineMin: 120, // ... pauses the slot for this long (it shows as "blocked" and drivers are sent elsewhere)
     maxVehiclesPerDevice: 4,
     minDurationMin: 1, // 1 minute exists for the live demo. Real stays are 30 minutes to 4 hours
     maxDurationMin: 480,

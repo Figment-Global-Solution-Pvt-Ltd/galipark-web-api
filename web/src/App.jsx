@@ -12,6 +12,7 @@ import Admin from '@/pages/Admin';
 import Host from '@/pages/Host';
 import HostAdd from '@/pages/HostAdd';
 import HostQr from '@/pages/HostQr';
+import Posters from '@/pages/Posters';
 import Scan from '@/pages/Scan';
 import Impact from '@/pages/Impact';
 import Demo from '@/pages/Demo';
@@ -26,6 +27,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Explore />} />
         <Route path="/map" element={<MapPage />} />
+        <Route path="/posters" element={<Posters />} />
         <Route path="/scan" element={<Scan />} />
         <Route path="/book" element={<Book />} />
         <Route path="/book/:slotId" element={<Book />} />

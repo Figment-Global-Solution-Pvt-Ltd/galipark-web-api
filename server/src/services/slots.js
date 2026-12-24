@@ -1,5 +1,6 @@
 import { config } from '../config.js';
 import { notFound } from '../errors.js';
+import { quarantineUntil } from '../lib/quarantine.js';
 import { slotState } from '../lib/slotState.js';
 import { areaDto, laneDto, slotDto } from './dto.js';
 
@@ -17,15 +18,22 @@ export function createSlotsService({ repos, clock }) {
     const codes = slots.map((s) => s.code);
     const [sessions, reports] = await Promise.all([
       repos.sessions.listActiveBySlots(codes),
-      repos.reports.listOccupiedSince(codes, new Date(now.getTime() - config.rules.reportMin * MIN)),
+      repos.reports.listSince(codes, new Date(now.getTime() - (config.rules.quarantineWindowMin + config.rules.quarantineMin) * MIN)),
     ]);
     const sessionOf = new Map(sessions.map((s) => [s.slotCode, s]));
     const reportedUntil = new Map();
+    const byCode = new Map();
     for (const r of reports) {
+      if (!byCode.has(r.slotCode)) byCode.set(r.slotCode, []);
+      byCode.get(r.slotCode).push(r);
+      if (r.reason !== 'occupied') continue;
       const until = new Date(r.createdAt.getTime() + config.rules.reportMin * MIN);
       if (!reportedUntil.has(r.slotCode) || until > reportedUntil.get(r.slotCode)) reportedUntil.set(r.slotCode, until);
     }
-    return slots.map((slot) => ({ slot, state: slotState(slot, sessionOf.get(slot.code), now, reportedUntil.get(slot.code)) }));
+    return slots.map((slot) => ({
+      slot,
+      state: slotState(slot, sessionOf.get(slot.code), now, reportedUntil.get(slot.code), quarantineUntil(byCode.get(slot.code) ?? [], now)),
+    }));
   }
 
   return {
@@ -57,7 +65,8 @@ export function createSlotsService({ repos, clock }) {
       const slot = await repos.slots.findByCode(code);
       if (!slot) throw notFound('SLOT_NOT_FOUND', `No slot with code ${code}`);
       await repos.reports.create({ slotCode: code, deviceId, reason, createdAt: clock() });
-      return { ok: true, markedOccupied: reason === 'occupied' };
+      const [{ state }] = await withState([slot]);
+      return { ok: true, markedOccupied: reason === 'occupied', slotPaused: state.status === 'blocked' };
     },
   };
 }

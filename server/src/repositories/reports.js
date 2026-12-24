@@ -6,9 +6,10 @@ export function createReportsRepository(db) {
       return { id: rows[0].id, slotCode, deviceId, reason, createdAt: rows[0].created_at };
     },
 
-    async listOccupiedSince(slotCodes, since) {
+    /** every report on these slots since a moment (the slots service works out busy / blocked from them) */
+    async listSince(slotCodes, since) {
       const { rows } = await db.query(
-        `SELECT * FROM reports WHERE reason = 'occupied' AND slot_code = ANY($1) AND created_at >= $2`, [slotCodes, since]);
+        `SELECT * FROM reports WHERE reason IN ('occupied', 'blocked', 'sign') AND slot_code = ANY($1) AND created_at >= $2`, [slotCodes, since]);
       return rows.map((r) => ({ id: r.id, slotCode: r.slot_code, deviceId: r.device_id, reason: r.reason, createdAt: r.created_at }));
     },
   };

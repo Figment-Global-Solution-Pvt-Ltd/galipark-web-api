@@ -14,6 +14,7 @@ export default function Profile() {
     { to: '/host', icon: Home, title: t('earnTitle'), body: t('earnBody') },
     { to: '/impact', icon: BarChart3, title: t('impactTitle'), body: t('impactBody') },
     { to: '/admin', icon: ShieldCheck, title: 'Admin portal', body: 'Add places and slots, verify, pause' },
+    { to: '/posters', icon: ShieldCheck, title: 'QR poster studio', body: 'Print pole boards, standees and bay stickers' },
     ...(demoMode ? [{ to: '/demo', icon: Wrench, title: t('demoTitle'), body: t('demoBody') }] : []),
   ];
 

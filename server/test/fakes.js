@@ -34,6 +34,7 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       remove: async (d, id) => { state.vehicles = state.vehicles.filter((v) => !(v.deviceId === d && v.id === id)); },
     },
     sessions: {
+      listSince: async (since) => state.sessions.filter((s) => s.startedAt >= since),
       findById: async (id) => state.sessions.find((s) => s.id === id) ?? null,
       create: async (s) => {
         if (state.sessions.some((x) => x.slotCode === s.slotCode && x.status === 'active')) throw conflict('SLOT_NOT_FREE', 'taken');
@@ -51,7 +52,7 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
     },
     reports: {
       create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },
-      listOccupiedSince: async (codes, since) => state.reports.filter((r) => r.reason === 'occupied' && codes.includes(r.slotCode) && r.createdAt >= since),
+      listSince: async (codes, since) => state.reports.filter((r) => ['occupied', 'blocked', 'sign'].includes(r.reason) && codes.includes(r.slotCode) && r.createdAt >= since),
     },
   };
 }

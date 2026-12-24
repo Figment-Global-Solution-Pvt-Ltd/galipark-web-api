@@ -9,13 +9,14 @@ const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : undefine
 /** A slot as sent by the server, with its live status and (masked) parked vehicle. */
 export interface ApiSlot extends Omit<Slot, 'id' | 'active'> {
   code: string;
-  status: 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused';
+  status: 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked';
   until: string | null;
   session: { plate: string; vehicleType: VehicleType; startedAt: string; endsAt: string } | null;
 }
 
 export interface SlotView {
   slot: Slot;
+  blockedUntil?: number;
   /** the other driver parked there (masked number), if any */
   other?: Session;
   reportedUntil?: number;
@@ -39,7 +40,7 @@ export function mapSlot(s: ApiSlot): SlotView {
         mine: false,
       }
     : undefined;
-  return { slot, other, reportedUntil: status === 'reported' && until ? ms(until) : undefined };
+  return { slot, other, reportedUntil: status === 'reported' && until ? ms(until) : undefined, blockedUntil: status === 'blocked' && until ? ms(until) : undefined };
 }
 
 export function mapSession(s: any): Session {

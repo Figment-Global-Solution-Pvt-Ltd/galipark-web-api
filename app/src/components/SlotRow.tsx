@@ -30,6 +30,8 @@ export function useStatusText() {
         return t('stOver');
       case 'reported':
         return t('stReported');
+      case 'blocked':
+        return t('stBlocked');
       default:
         return t('stPaused');
     }

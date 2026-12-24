@@ -67,6 +67,7 @@ interface StoreValue extends Persisted {
   /** other drivers, worked out from the slots (masked numbers) */
   others: Session[];
   reportedUntil: Record<string, number>;
+  blockedUntil: Record<string, number>;
   /** server time minus phone time, in ms (the demo "skip ahead" moves the server clock) */
   offset: number;
   alert: AlertState;
@@ -164,6 +165,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const reportedUntil = useMemo(() => {
     const out: Record<string, number> = {};
     for (const v of views) if (v.reportedUntil) out[v.slot.id] = v.reportedUntil;
+    return out;
+  }, [views]);
+
+  const blockedUntil = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const v of views) if (v.blockedUntil) out[v.slot.id] = v.blockedUntil;
     return out;
   }, [views]);
 
@@ -297,8 +304,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<StoreValue>(
-    () => ({ ...p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, offset, alert, actions }),
-    [p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, offset, alert, actions],
+    () => ({ ...p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, offset, alert, actions }),
+    [p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, offset, alert, actions],
   );
 
   return (
@@ -337,10 +344,10 @@ export function useT() {
 
 /** Returns a function that gives the live state of any slot. */
 export function useSlotState(): (slot: Slot) => SlotState {
-  const { mine, others, reportedUntil } = useStore();
+  const { mine, others, reportedUntil, blockedUntil } = useStore();
   const now = useNow();
   const all = useMemo(() => [...mine, ...others], [mine, others]);
-  return useCallback((slot: Slot) => slotState(slot, all, now, reportedUntil[slot.id]), [all, now, reportedUntil]);
+  return useCallback((slot: Slot) => slotState(slot, all, now, reportedUntil[slot.id], blockedUntil[slot.id]), [all, now, reportedUntil, blockedUntil]);
 }
 
 /** Look up a lane or an area (they come from the server now, not from a hardcoded list). */

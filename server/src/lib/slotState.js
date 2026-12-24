@@ -9,6 +9,7 @@ const MIN = 60 * 1000;
  *   occupied  a session is running and its time has not ended
  *   soon      time ended, still inside the grace period ("frees soon")
  *   over      grace period is over and the driver has not tapped "I've left" (an overstay)
+ *   blocked   2 different drivers reported it blocked or wrongly signed: paused for 2 hours (see quarantine.js)
  *   reported  a driver reported it occupied (stays busy for 30 minutes)
  *   paused    the host paused it
  *
@@ -18,8 +19,9 @@ const MIN = 60 * 1000;
  * @param activeSession   the running session on this slot, or undefined. { endsAt: Date }
  * @param now             Date
  * @param reportedUntil   Date | undefined
+ * @param blockedUntil    Date | undefined
  */
-export function slotState(slot, activeSession, now, reportedUntil) {
+export function slotState(slot, activeSession, now, reportedUntil, blockedUntil) {
   if (!slot.active) return { status: 'paused' };
 
   if (activeSession) {
@@ -31,6 +33,7 @@ export function slotState(slot, activeSession, now, reportedUntil) {
     return { status: 'over', session: activeSession, until: new Date(ends) };
   }
 
+  if (blockedUntil && now < blockedUntil) return { status: 'blocked', until: blockedUntil };
   if (reportedUntil && now < reportedUntil) return { status: 'reported', until: reportedUntil };
   return { status: 'free' };
 }

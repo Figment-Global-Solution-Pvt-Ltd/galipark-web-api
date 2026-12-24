@@ -99,6 +99,37 @@ test('reports: "occupied" marks a free slot busy for 30 minutes only', async () 
   assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'free');
 });
 
+test('quarantine: 2 different devices reporting "blocked" pause the slot for 2 hours, one device alone does not', async () => {
+  await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'blocked' });
+  await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'blocked' }); // the same device twice is still one voice
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'free');
+  const second = await svc.slots.report('GP-SIT-015', { deviceId: 'another-device-0002', reason: 'sign' });
+  assert.equal(second.slotPaused, true);
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'blocked');
+  clock.advance(119);
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'blocked');
+  clock.advance(2);
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'free');
+});
+
+test('quarantine: reports more than 30 minutes apart do not add up', async () => {
+  await svc.slots.report('GP-SIT-015', { deviceId: ME, reason: 'blocked' });
+  clock.advance(31);
+  await svc.slots.report('GP-SIT-015', { deviceId: 'another-device-0002', reason: 'blocked' });
+  assert.equal((await svc.slots.getByCode('GP-SIT-015')).status, 'free');
+});
+
+test('city impact is worked out from real sessions', async () => {
+  const car = await addCar();
+  await svc.sessions.start(ME, { slotCode: 'GP-SIT-014', vehicleId: car.id, durationMin: 60 });
+  const impact = await svc.city.impact();
+  assert.equal(impact.sessions.last30Days, 1);
+  assert.equal(impact.sessions.parkedNow, 1);
+  assert.equal(impact.kerbMetresFreedNow, 5);
+  assert.equal(impact.avgStayMin, 60);
+  assert.equal(impact.byHourIst.length, 24);
+});
+
 test('host: lists a space, pauses it, and the dashboard adds up real bookings', async () => {
   const created = await svc.host.createSlot('host-device', { areaId: 'dharampeth', hostName: 'Kulkarni', vehicle: 'car', pricePerHour: 20, hours: '8 AM to 9 PM', upi: 'k@upi' });
   assert.equal(created.kind, 'private');

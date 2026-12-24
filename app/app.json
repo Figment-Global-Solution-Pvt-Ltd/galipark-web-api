@@ -12,7 +12,10 @@
       "bundleIdentifier": "com.figmentglobal.galipark",
       "infoPlist": {
         "NSCameraUsageDescription": "GaliPark uses the camera to scan the QR code at a parking slot.",
-        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        },
+        "NSLocationWhenInUseUsageDescription": "GaliPark uses your location to show the free side-lane parking closest to you."
       }
     },
     "android": {
@@ -30,7 +33,9 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "CAMERA"
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
       ]
     },
     "plugins": [

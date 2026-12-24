@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CarFront, CheckCircle2, FlaskConical, Gauge, ShieldCheck, Timer, Users } from 'lucide-react';
+import { CarFront, CheckCircle2, Clock, Ruler, FlaskConical, Gauge, ShieldCheck, Timer, Users } from 'lucide-react';
 import { api } from '@/api';
 import Plate from '@/components/Plate';
 import { Button, Card, EmptyState, PageHeader, SectionTitle } from '@/components/ui';
@@ -30,6 +30,7 @@ function Kpi({ icon: Icon, value, label, note, good, live }) {
 export default function Impact() {
   const { areaOf } = useCatalog();
   const { data, error } = useApi(() => api.cityOverview(), [], { every: 8000 });
+  const impact = useApi(() => api.cityImpact(), [], { every: 15000 }).data;
 
   if (error?.status === 401) {
     return (
@@ -55,6 +56,29 @@ export default function Impact() {
         <Kpi icon={Timer} value="6 min" label="Time to find parking" note="down from 14 min" good />
         <Kpi icon={CarFront} value="-32%" label="Cars on the main road kerb" note="at peak hours" good />
       </div>
+
+      {impact ? (
+        <>
+          <SectionTitle>Measured in the last 30 days (live, from real parking)</SectionTitle>
+          <div className="kpi-grid">
+            <Kpi icon={CarFront} value={String(impact.sessions.last7Days)} label="Parkings this week" note={`${impact.sessions.last30Days} in 30 days · ${impact.drivers} drivers`} live />
+            <Kpi icon={Ruler} value={`${impact.kerbMetresFreedNow} m`} label="Main-road kerb freed now" note={`${impact.kerbMetresFreedTotal} m over 30 days (estimate)`} live good />
+            <Kpi icon={Clock} value={`${impact.avgStayMin} min`} label="Average stay" note={`${impact.vehicleHoursOffMainRoad} vehicle-hours off the main road`} live />
+            <Kpi icon={Timer} value={impact.peakHourIst === null ? '-' : `${impact.peakHourIst % 12 || 12} ${impact.peakHourIst < 12 ? 'AM' : 'PM'}`} label="Busiest hour" note="when most drivers park" live />
+          </div>
+          <Card className="chart">
+            <strong>Parkings by hour of the day</strong>
+            <div className="hour-bars" role="img" aria-label="Parkings by hour of the day">
+              {impact.byHourIst.map((b) => {
+                const max = Math.max(1, ...impact.byHourIst.map((x) => x.sessions));
+                return <span key={b.hour} className="hour-bar" title={`${b.hour}:00, ${b.sessions} parkings`} style={{ height: `${Math.max(4, (b.sessions / max) * 100)}%` }} />;
+              })}
+            </div>
+            <div className="hour-axis small muted"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+          </Card>
+          <p className="small muted mt">{impact.note}</p>
+        </>
+      ) : null}
 
       <div className="two-col">
         <div>
