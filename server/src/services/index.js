@@ -1,6 +1,7 @@
 import { createAdminService } from './admin.js';
 import { createDemoService } from './demo.js';
 import { createCityService } from './city.js';
+import { createKeepersService } from './keepers.js';
 import { createHostService } from './host.js';
 import { createSessionsService } from './sessions.js';
 import { createSlotsService } from './slots.js';
@@ -16,6 +17,7 @@ export function createServices(repos, clock = () => new Date()) {
     sessions: createSessionsService({ repos, slotsService: slots, clock }),
     host: createHostService({ repos, slotsService: slots, clock }),
     city: createCityService({ repos, slotsService: slots, clock }),
+    keepers: createKeepersService({ repos, clock }),
     surveys: createSurveysService({ repos, clock }),
     admin: createAdminService({ repos, slotsService: slots }),
     demo: createDemoService({ repos, slotsService: slots, clock }),

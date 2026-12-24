@@ -58,6 +58,8 @@ export default function SlotScreen() {
         return t('detailFree');
       case 'occupied':
         return t('detailBusy', { time: fmtTime(st.until ?? 0), n: inMinutes((st.until ?? 0) - now) });
+      case 'full':
+        return t('detailFull', { time: fmtTime(st.until ?? 0) });
       case 'soon':
         return t('detailSoon');
       case 'over':

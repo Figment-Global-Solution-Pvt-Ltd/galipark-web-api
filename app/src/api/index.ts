@@ -9,7 +9,8 @@ const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : undefine
 /** A slot as sent by the server, with its live status and (masked) parked vehicle. */
 export interface ApiSlot extends Omit<Slot, 'id' | 'active' | 'updatedAt' | 'confirmedAt'> {
   code: string;
-  status: 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked';
+  status: 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked' | 'full';
+  fullBy?: string | null;
   until: string | null;
   updatedAt: string | null;
   confirmedAt: string | null;
@@ -19,13 +20,15 @@ export interface ApiSlot extends Omit<Slot, 'id' | 'active' | 'updatedAt' | 'con
 export interface SlotView {
   slot: Slot;
   blockedUntil?: number;
+  /** a shopkeeper marked the whole lane full until then */
+  full?: { until: number; by?: string };
   /** the other driver parked there (masked number), if any */
   other?: Session;
   reportedUntil?: number;
 }
 
 export function mapSlot(s: ApiSlot): SlotView {
-  const { code, status, until, session, upi, updatedAt, confirmedAt, ...rest } = s;
+  const { code, status, until, session, upi, updatedAt, confirmedAt, fullBy, ...rest } = s;
   const slot: Slot = { ...rest, id: code, upi: upi ?? undefined, active: status !== 'paused', updatedAt: ms(updatedAt), confirmedAt: ms(confirmedAt) };
   const other: Session | undefined = session
     ? {
@@ -42,7 +45,7 @@ export function mapSlot(s: ApiSlot): SlotView {
         mine: false,
       }
     : undefined;
-  return { slot, other, reportedUntil: status === 'reported' && until ? ms(until) : undefined, blockedUntil: status === 'blocked' && until ? ms(until) : undefined };
+  return { slot, other, reportedUntil: status === 'reported' && until ? ms(until) : undefined, blockedUntil: status === 'blocked' && until ? ms(until) : undefined, full: status === 'full' && until ? { until: ms(until)!, by: fullBy ?? undefined } : undefined };
 }
 
 export function mapSession(s: any): Session {

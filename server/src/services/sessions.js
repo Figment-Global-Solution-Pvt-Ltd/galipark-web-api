@@ -39,6 +39,7 @@ export function createSessionsService({ repos, slotsService, clock }) {
       if (await repos.sessions.findActiveByVehicle(vehicle.id)) throw conflict('VEHICLE_PARKED', 'This vehicle is already parked somewhere');
 
       const current = await slotsService.getByCode(slotCode);
+      if (current.status === 'full') throw conflict('LANE_FULL', 'The shopkeeper says this lane is full right now. Please pick another lane.');
       if (current.status !== 'free') throw conflict('SLOT_NOT_FREE', 'Someone just took this slot. Please pick another.');
 
       const now = clock();

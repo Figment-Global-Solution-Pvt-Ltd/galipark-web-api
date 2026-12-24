@@ -53,6 +53,10 @@ export const api = {
   suggestPhoto: (laneId, dataUrl) => request(`/api/lanes/${laneId}/photos/suggest`, { method: 'POST', body: { kind: 'other', dataUrl } }),
   pendingPhotos: async () => (await request('/api/admin/photos/pending')).photos,
   approvePhoto: (id) => request(`/api/admin/photos/${id}/approve`, { method: 'POST' }),
+  keeperFull: (laneId, body) => request(`/api/keeper/lanes/${laneId}/full`, { method: 'POST', body }),
+  keeperOpen: (laneId, pin) => request(`/api/keeper/lanes/${laneId}/open`, { method: 'POST', body: { pin } }),
+  keeperLanes: async () => (await request('/api/admin/keepers')).lanesWithPin,
+  issueKeeperPin: (laneId) => request(`/api/admin/lanes/${laneId}/keeper-pin`, { method: 'POST' }),
   deleteLanePhoto: (id) => request(`/api/admin/photos/${id}`, { method: 'DELETE' }),
 
   adminSlots: async () => (await request('/api/admin/slots')).slots.map(mapSlot),

@@ -134,3 +134,18 @@ CREATE INDEX IF NOT EXISTS lane_photos_lane_idx ON lane_photos (lane_id, created
 ALTER TABLE lane_photos ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'approved' CHECK (status IN ('approved', 'pending'));
 ALTER TABLE lane_photos ADD COLUMN IF NOT EXISTS submitted_by text;
 CREATE INDEX IF NOT EXISTS lane_photos_pending_idx ON lane_photos (status, created_at);
+
+-- ---------- shopkeeper / watchman "lane full" button ----------
+-- Each lane can get a 6-digit keeper PIN (Admin > Keepers). Only its hash is stored. With the PIN, a shopkeeper marks the whole
+-- lane FULL for a while (cars parked there without the app) and drivers see it and are sent elsewhere. It lapses by itself.
+ALTER TABLE lanes ADD COLUMN IF NOT EXISTS keeper_pin_hash text;
+
+CREATE TABLE IF NOT EXISTS lane_holds (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lane_id      text NOT NULL REFERENCES lanes(id) ON DELETE CASCADE,
+  keeper       text NOT NULL DEFAULT '',                 -- 'Raju, tea stall' (typed by the keeper)
+  starts_at    timestamptz NOT NULL,
+  until        timestamptz NOT NULL,
+  released_at  timestamptz                                -- set when the keeper taps "space again"
+);
+CREATE INDEX IF NOT EXISTS lane_holds_lane_idx ON lane_holds (lane_id, until DESC);

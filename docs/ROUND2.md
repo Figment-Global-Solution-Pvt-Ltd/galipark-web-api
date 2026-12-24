@@ -18,11 +18,12 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 | **"Still free?" taps** | web booking page, app slot screen | One tap: **Yes, still free** or **No, it is taken**. "Taken" marks the slot busy for 30 minutes. "Still free" confirms it, and cancels an older "occupied" report (the newest word from the street wins). It is ignored if someone has a running booking there, and the same phone can only count once per 5 minutes. |
 | **"Probably free"** | web and app, every free slot | A free slot is **Confirmed** only if someone parked there, left, or tapped "still free" in the last 45 minutes. Otherwise it shows a dashed **Probably free** instead of a confident "Free". This is the honest middle state: still bookable, but nobody has checked lately. |
 | **Photos from local people** | web booking page; review in Admin > Photo review | Anyone can send a photo of a lane. It stays **hidden** until the team approves it. Limits: 3 waiting photos per phone per day, 10 waiting per lane, real JPEG/PNG/WebP only, 400 KB. Admin sees each photo, then Approve or Reject (rejecting deletes it). Not in the app yet (needs an image-picker library, so a native rebuild). |
+| **Shopkeeper "Lane full" button** | web `/keeper` (Profile > Shopkeeper), PINs in Admin > Keepers | Cars parked in a lane without the app are invisible to us, so a lane can look free when it is full. The shopkeeper or watchman gets a 6-digit PIN for their lane, opens `/keeper`, and taps **Lane is FULL** (30 min to 4 h) or **Space available again**. Drivers see "Lane full, marked full by Raju, tea stall until 5:38 PM" in three languages, in the app too, and booking a bay there is refused. It lapses by itself, so a forgotten button never blocks a lane all day. Bays with a running booking keep showing that booking. |
 | Blocked status everywhere | web and app | Shown as "Blocked, paused" in three languages. |
 
 ## Deploying this round
 
-- **Database change:** run `npm run db:schema` on the live database (adds `lane_surveys` and `lane_photos`, widens the `reports.reason` list with `free`, and adds `status` and `submitted_by` to `lane_photos`; safe to repeat). Without it, "Yes, still free" and photo suggestions fail with a database error. Then deploy the server code and the website.
+- **Database change:** run `npm run db:schema` on the live database (adds `lane_surveys`, `lane_photos`, `lane_holds` and a PIN column on `lanes`, widens the `reports.reason` list with `free`, and adds `status` and `submitted_by` to `lane_photos`; safe to repeat). Without it, "Yes, still free" and photo suggestions fail with a database error. Then deploy the server code and the website.
 - The API must be redeployed for `/api/city/impact` and the blocked status. The old website and app ignore the new `blocked` status safely only after they are updated too, so deploy all three.
 - The Android app needs a rebuild (new permissions in `app.json`, freshness labels).
 - **Live stream behind a proxy:** nginx must not buffer `/api/stream`. The server sends `X-Accel-Buffering: no`, which nginx respects; with a custom config add `proxy_buffering off; proxy_read_timeout 1h;` to the `/api/` block. Render and Vercel pass it through.
@@ -30,6 +31,7 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 ## Be honest about
 
 - **Community taps are not verified.** Anyone can tap "still free" from anywhere (no GPS check, no sign-in). Safeguards: a booking always wins over a tap, one count per phone per 5 minutes, "taken" only lasts 30 minutes, and two different phones reporting "blocked" pause a slot. A motivated person with many phones could still mislead one slot for a while. For a real pilot add a nearby-only check and a trust score.
+- **The keeper PIN is a shared secret.** One PIN per lane, shown once to the admin (only a hash is stored) and sent to the shopkeeper by WhatsApp. Anyone who learns it can mark that lane full. Wrong guesses lock a phone for 15 minutes after 5 tries (counted in server memory). Give a new PIN if it leaks: the old one stops working. Keepers are not verified people yet: choose them yourselves, in person.
 - **Photos need a human to approve them.** Someone on the team must open Admin > Photo review. Reject faces, number plates and wrong places.
 
 - **Kerb metres freed** is an estimate from vehicle sizes, not a measurement on the road. Say so.
@@ -40,4 +42,4 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 
 ## Next candidates (not built)
 
-The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a shopkeeper or watchman "lane full" button; photo suggestions in the app; a nearby-only check for community taps; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.
+The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a keeper screen inside the app (today only on the website); photo suggestions in the app; a nearby-only check for community taps; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.

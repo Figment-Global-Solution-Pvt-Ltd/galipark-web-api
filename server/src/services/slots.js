@@ -16,7 +16,9 @@ export function createSlotsService({ repos, clock }) {
     if (slots.length === 0) return [];
     const now = clock();
     const codes = slots.map((s) => s.code);
-    const [sessions, lastSession, reports] = await Promise.all([
+    const laneIds = [...new Set(slots.map((s) => s.laneId))];
+    const [holds, sessions, lastSession, reports] = await Promise.all([
+      repos.holds.listActive(laneIds, now),
       repos.sessions.listActiveBySlots(codes),
       repos.sessions.lastActivityBySlots(codes),
       repos.reports.listSince(codes, new Date(now.getTime() - (config.rules.quarantineWindowMin + config.rules.quarantineMin) * MIN)),
@@ -38,7 +40,7 @@ export function createSlotsService({ repos, clock }) {
       // a "still free" tap that is newer than an "occupied" report cancels it: the latest word from the street wins
       const occ = occupiedAt.get(slot.code);
       const reportedUntil = occ && !(freeAt.get(slot.code) > occ) ? new Date(occ.getTime() + config.rules.reportMin * MIN) : undefined;
-      const state = slotState(slot, sessionOf.get(slot.code), now, reportedUntil, quarantineUntil(byCode.get(slot.code) ?? [], now));
+      const state = slotState(slot, sessionOf.get(slot.code), now, reportedUntil, quarantineUntil(byCode.get(slot.code) ?? [], now), holds.get(slot.laneId));
       // when did we last KNOW it was free: someone left, or someone tapped "still free". A lapsed "occupied" report proves nothing.
       const sessionAt = lastSession.get(slot.code);
       const confirmedAt = [sessionAt, freeAt.get(slot.code)].filter(Boolean).sort((x, y) => y - x)[0] ?? null;

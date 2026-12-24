@@ -15,6 +15,7 @@ export function liveState(slot, now) {
 
 function baseState(slot, now) {
   if (slot.status === 'paused') return { status: 'paused' };
+  if (slot.status === 'full' && !slot.session) return now < slot.until ? { status: 'full', until: slot.until, keeper: slot.fullBy } : { status: 'free' };
   if (slot.status === 'blocked' && !slot.session) return now < slot.until ? { status: 'blocked', until: slot.until } : { status: 'free' };
 
   if (slot.session) {
@@ -39,6 +40,7 @@ export const STATUS_LOOK = {
   reported: { cls: 'busy', key: 'stReported' },
   paused: { cls: 'off', key: 'stPaused' },
   blocked: { cls: 'off', key: 'stBlocked' },
+  full: { cls: 'busy', key: 'stFull' },
 };
 
 /** Reminder time: 10 minutes before the end (or halfway, for very short stays). */

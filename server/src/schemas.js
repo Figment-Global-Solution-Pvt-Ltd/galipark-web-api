@@ -122,6 +122,12 @@ export const surveyBody = z.object({
   lng: z.number().min(-180).max(180).optional(),
 });
 
+export const keeperBody = z.object({
+  pin: z.string().regex(/^\d{6}$/, 'The PIN is 6 digits'),
+  minutes: z.coerce.number().int().min(1).max(1440).default(60),
+  keeper: z.string().trim().max(40).default(''),
+});
+
 export const photoBody = z.object({
   kind: z.enum(['entrance', 'side', 'night', 'sign', 'other']),
   dataUrl: z.string().max(700 * 1024),

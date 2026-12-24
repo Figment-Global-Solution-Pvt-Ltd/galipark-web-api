@@ -21,6 +21,7 @@ export function mapSlot(s) {
     until: ms(s.until),
     updatedAt: ms(s.updatedAt),
     confirmedAt: ms(s.confirmedAt),
+    fullBy: s.fullBy ?? null,
     session: s.session ? { ...s.session, startedAt: ms(s.session.startedAt), endsAt: ms(s.session.endsAt) } : null,
   };
 }

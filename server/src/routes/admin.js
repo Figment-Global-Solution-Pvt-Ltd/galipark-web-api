@@ -4,7 +4,7 @@ import { validate } from '../middleware/validate.js';
 import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, laneIdParam, photoBody, slotCodeParam, surveyBody } from '../schemas.js';
 
 /** Everything the admin portal needs. All routes need the admin key. */
-export function adminRoutes({ admin, city, surveys }) {
+export function adminRoutes({ admin, city, surveys, keepers }) {
   const router = Router();
   router.use(requireAdmin);
 
@@ -23,6 +23,10 @@ export function adminRoutes({ admin, city, surveys }) {
     await admin.deleteSlot(req.valid.params.code);
     res.status(204).end();
   });
+
+  // keeper PINs for the shopkeeper "lane full" button
+  router.get('/keepers', async (req, res) => res.json({ lanesWithPin: await keepers.lanesWithPin() }));
+  router.post('/lanes/:id/keeper-pin', validate({ params: laneIdParam }), async (req, res) => res.status(201).json(await keepers.issuePin(req.valid.params.id)));
 
   // field survey
   router.put('/lanes/:id/survey', validate({ params: laneIdParam, body: surveyBody }), async (req, res) => {

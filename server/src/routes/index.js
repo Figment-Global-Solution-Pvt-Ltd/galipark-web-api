@@ -5,6 +5,7 @@ import { catalogRoutes } from './catalog.js';
 import { cityRoutes } from './city.js';
 import { demoRoutes } from './demo.js';
 import { hostRoutes } from './host.js';
+import { keeperRoutes } from './keepers.js';
 import { liveRoutes } from './live.js';
 import { sessionRoutes } from './sessions.js';
 import { surveyRoutes } from './surveys.js';
@@ -20,6 +21,7 @@ export function apiRoutes(services) {
   router.use('/', catalogRoutes(services)); //  /api/areas  /api/lanes  /api/slots ...
   router.use('/', liveRoutes(services)); //  /api/live  /api/stream (public)
   router.use('/', surveyRoutes(services)); //  /api/lanes/:id/survey  /api/photos/:id
+  router.use('/keeper', keeperRoutes(services)); //  /api/keeper/lanes/:id/full | open
   router.use('/vehicles', vehicleRoutes(services));
   router.use('/sessions', sessionRoutes(services));
   router.use('/host', hostRoutes(services));

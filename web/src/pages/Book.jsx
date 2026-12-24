@@ -263,6 +263,7 @@ export default function Book() {
                 </div>
                 <StatusPill status={state.status} probably={state.probably} />
               </div>
+              {state.status === 'full' ? <p className="full-note">{t('fullByLine', { who: state.keeper || t('fullByAnon'), time: fmtTime(state.until) })}</p> : null}
               <Fresh at={slot.updatedAt} className="fresh-block" />
               <div className="verified">
                 <ShieldCheck size={20} aria-hidden />

@@ -2,7 +2,7 @@ export type Lang = 'en' | 'hi' | 'mr';
 export type VehicleType = 'car' | 'bike';
 export type SlotKind = 'public' | 'private';
 export type AreaId = string; // areas come from the server
-export type Status = 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked';
+export type Status = 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked' | 'full';
 
 export interface Area {
   id: AreaId;

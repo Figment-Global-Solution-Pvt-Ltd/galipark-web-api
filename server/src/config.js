@@ -22,6 +22,10 @@ export const config = {
 
   rules: {
     graceMin: 10, // after the booked time ends a slot shows "frees soon" for this long, then "time over"
+    holdMinMin: 15, // a keeper can mark a lane full for 15 minutes ...
+    holdMaxMin: 240, // ... up to 4 hours (then it lapses by itself, so a forgotten button never blocks a lane for a day)
+    pinAttempts: 5, // wrong PINs allowed per phone per lane ...
+    pinLockMin: 15, // ... then that phone waits this long
     freshMin: 45, // a free slot counts as "confirmed free" for this long after someone parked, left or tapped "still free"; later it shows "Probably free"
     confirmDedupeMin: 5, // the same phone tapping "still free" again on the same slot within this time is ignored
     maxPendingPhotosPerDevice: 3, // photo suggestions a phone can have waiting for review (per 24 h)

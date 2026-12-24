@@ -7,7 +7,7 @@ let counter = 0;
 const nextId = (p) => `${p}_${++counter}`;
 
 export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
-  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [], surveys: new Map(), photos: [] };
+  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [], surveys: new Map(), photos: [], holds: [], pins: new Map() };
 
   return {
     state,
@@ -72,6 +72,27 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       approvePhoto: async (id) => { const p = state.photos.find((x) => x.id === id); if (!p) return null; p.status = 'approved'; const { bytes, ...meta } = p; return meta; },
       photoData: async (id) => state.photos.find((p) => p.id === id) ?? null,
       deletePhoto: async (id) => { const n = state.photos.length; state.photos = state.photos.filter((p) => p.id !== id); return state.photos.length < n; },
+    },
+    holds: {
+      listActive: async (laneIds, now) => {
+        const m = new Map();
+        for (const h of state.holds) if (laneIds.includes(h.laneId) && !h.releasedAt && h.until > now) m.set(h.laneId, h);
+        return m;
+      },
+      start: async (h) => {
+        for (const x of state.holds) if (x.laneId === h.laneId && !x.releasedAt) x.releasedAt = h.startsAt;
+        const row = { id: nextId('h'), releasedAt: null, ...h };
+        state.holds.push(row);
+        return row;
+      },
+      release: async (laneId, at) => {
+        const open = state.holds.filter((x) => x.laneId === laneId && !x.releasedAt && x.until > at);
+        open.forEach((x) => { x.releasedAt = at; });
+        return open.length > 0;
+      },
+      getPinHash: async (laneId) => state.pins.get(laneId) ?? null,
+      setPinHash: async (laneId, hash) => { state.pins.set(laneId, hash); },
+      lanesWithPin: async () => new Set(state.pins.keys()),
     },
     reports: {
       create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },

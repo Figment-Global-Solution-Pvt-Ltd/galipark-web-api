@@ -14,7 +14,7 @@ export function isProbablyFree(slot: Slot, state: SlotState, now: number): boole
  * After the booked time ends there is a 10 minute grace period ("frees soon"),
  * then the slot is flagged as overstaying until the driver taps "I've left".
  */
-export function slotState(slot: Slot, sessions: Session[], now: number, reportedUntil?: number, blockedUntil?: number): SlotState {
+export function slotState(slot: Slot, sessions: Session[], now: number, reportedUntil?: number, blockedUntil?: number, full?: { until: number; by?: string }): SlotState {
   if (!slot.active) return { status: 'paused' };
   const s = sessions.find((x) => x.slotId === slot.id && x.status === 'active');
   if (s) {
@@ -24,6 +24,7 @@ export function slotState(slot: Slot, sessions: Session[], now: number, reported
   }
   // two different drivers reported it blocked: the server pauses it for 2 hours
   if (blockedUntil && now < blockedUntil) return { status: 'blocked', until: blockedUntil };
+  if (full && now < full.until) return { status: 'full', until: full.until };
   if (reportedUntil && now < reportedUntil) return { status: 'reported', until: reportedUntil };
   return { status: 'free' };
 }
@@ -44,6 +45,8 @@ export function tone(status: Status) {
       return { fg: colors.over, bg: colors.overSoft, icon: 'alert-circle' as const, key: 'stOver' as const };
     case 'reported':
       return { fg: colors.busy, bg: colors.busySoft, icon: 'flag' as const, key: 'stReported' as const };
+    case 'full':
+      return { fg: colors.busy, bg: colors.busySoft, icon: 'storefront' as const, key: 'stFull' as const };
     case 'blocked':
       return { fg: colors.off, bg: colors.offSoft, icon: 'ban' as const, key: 'stBlocked' as const };
     default:

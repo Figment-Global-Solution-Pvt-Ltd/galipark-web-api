@@ -1,5 +1,6 @@
 import { createDemoRepository } from './demo.js';
 import { createCatalogRepository } from './catalog.js';
+import { createHoldsRepository } from './holds.js';
 import { createReportsRepository } from './reports.js';
 import { createSessionsRepository } from './sessions.js';
 import { createSlotsRepository } from './slots.js';
@@ -17,6 +18,7 @@ export function createRepositories(db = null) {
     slots: createSlotsRepository(db ?? unavailable),
     vehicles: createVehiclesRepository(db ?? unavailable),
     sessions: createSessionsRepository(db ?? unavailable),
+    holds: createHoldsRepository(db ?? unavailable),
     reports: createReportsRepository(db ?? unavailable),
     surveys: createSurveysRepository(db ?? unavailable),
     demo: createDemoRepository(db ?? unavailable),
