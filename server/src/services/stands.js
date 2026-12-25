@@ -46,7 +46,7 @@ export function createStandsService({ repos, keepers, clock }) {
   return {
     async list() {
       const stands = await repos.stands.list();
-      return Promise.all(stands.map(async (s) => summary(s, await picture(s))));
+      return Promise.all(stands.map(async (s) => ({ ...summary(s, await picture(s)), waiting: (await repos.stands.listWaitingRides(s.laneId, rideSince())).length })));
     },
 
     /** Public: what the stand page shows. No vehicle numbers, no device ids. */

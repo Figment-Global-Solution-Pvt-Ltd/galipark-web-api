@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CarTaxiFront, Lock } from 'lucide-react';
+import { Bell, Lock } from 'lucide-react';
+import AutoIcon from '@/components/AutoIcon';
+import StandLane from '@/components/StandLane';
 import { api } from '@/api';
 import { Button, Card, Chip, EmptyState, PageHeader, SectionTitle } from '@/components/ui';
 import { useApi } from '@/hooks/useApi';
@@ -26,6 +28,8 @@ export default function Stand() {
   const [autoNo, setAutoNo] = useState(saved.autoNo ?? 1);
   const [busy, setBusy] = useState(false);
   const pinOk = /^\d{6}$/.test(pin);
+  // browsers allow notifications only on https or localhost
+  const [notify, setNotify] = useState(() => (typeof Notification === 'undefined' || !window.isSecureContext ? 'none' : Notification.permission));
   const stand = data?.laneId === laneId ? data : null;
 
   const run = async (call, mine) => {
@@ -43,7 +47,7 @@ export default function Stand() {
     return undefined;
   };
 
-  if (list && list.length === 0) return <div className="container page narrow"><EmptyState icon={CarTaxiFront} title={t('standNone')} /></div>;
+  if (list && list.length === 0) return <div className="container page narrow"><EmptyState icon={AutoIcon} title={t('standNone')} /></div>;
 
   return (
     <div className="container page narrow">
@@ -54,6 +58,7 @@ export default function Stand() {
 
       {stand ? (
         <div className="stack">
+          {notify === 'default' ? <Button variant="light" block icon={Bell} onClick={() => Notification.requestPermission().then(setNotify)}>{t('newsAllow')}</Button> : null}
           <Card className="stack">
             <div>
               <h2>{stand.name}</h2>
@@ -61,6 +66,10 @@ export default function Stand() {
               <p className="small muted">{t('standNotOwned')}</p>
             </div>
             <div className="stand-count">{t('standAutosHere', { n: stand.autosHere, total: stand.autosTotal })}</div>
+            <StandLane stand={stand} />
+            {!stand.inPeak && stand.autosHere > 0 ? (
+              <p className="stand-math">{t('standMath', { here: stand.autosHere, spare: Math.min(stand.reserve, stand.autosTotal - stand.autosHere), per: stand.autosPerBay, bays: stand.bays.autos })}</p>
+            ) : null}
             <div className="stand-split">
               <div className="stand-part part-autos"><strong>{stand.bays.autos}</strong><span>{t('standBaysAutos')}</span></div>
               <div className="stand-part part-open"><strong>{stand.bays.open}</strong><span>{t('standBaysOpen')}</span></div>
@@ -81,7 +90,7 @@ export default function Stand() {
               {stand.autos.map((a) => (
                 <button key={a.no} type="button" disabled={busy} className={`auto-tile ${a.here ? 'auto-here' : 'auto-away'}`} aria-pressed={a.here}
                   onClick={() => { setAutoNo(a.no); run(() => api.standAuto(laneId, { pin, autoNo: a.no, here: !a.here }), a.no); }}>
-                  <CarTaxiFront size={20} aria-hidden />
+                  <AutoIcon size={24} aria-hidden />
                   <strong>{a.no}</strong>
                   <small>{t(a.here ? 'standHereLbl' : 'standAwayLbl')}</small>
                 </button>

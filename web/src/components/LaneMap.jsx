@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import AutoIcon from '@/components/AutoIcon';
 import VehicleIcon from '@/components/VehicleIcon';
 import { STATUS_LOOK } from '@/lib/status';
 import { useT } from '@/store/AppStore';
@@ -26,7 +27,9 @@ export default function LaneMap({ title, bays, stateOf, selectedId, onPick, comp
               aria-label={`${t('bay', { n: bay.label })}, ${t(look.key)}`}
               aria-pressed={selected}
             >
-              {selected ? <Check size={22} aria-hidden /> : <VehicleIcon type={bay.vehicle} />}
+              {selected ? <Check size={22} aria-hidden /> : state.status === 'stand' ? <AutoIcon size={26} aria-hidden /> : <VehicleIcon type={bay.vehicle} />}
+              {state.status === 'stand' ? <span className="bay-kind">{t('wordAuto')}</span> : null}
+              {bay.stand && ['occupied', 'soon', 'over'].includes(state.status) ? <span className="bay-kind">{t('wordCar')}</span> : null}
               <span className="bay-label">{bay.label}</span>
             </button>
           );

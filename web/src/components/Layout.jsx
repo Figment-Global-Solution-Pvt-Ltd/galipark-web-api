@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, CircleUserRound, Compass, Loader2, Map, PlusCircle, Ticket, WifiOff } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Toast from '@/components/Toast';
+import useStandNews from '@/hooks/useStandNews';
 import { Button, LiveBadge, Sheet } from '@/components/ui';
 import { LANGUAGES, translate } from '@/i18n';
 import { fmtMinutes } from '@/lib/format';
@@ -16,6 +17,7 @@ export default function Layout() {
   const { lang, status, actions } = useStore();
 
   useSessionWatcher();
+  useStandNews();
 
   // new page, start at the top
   useEffect(() => {

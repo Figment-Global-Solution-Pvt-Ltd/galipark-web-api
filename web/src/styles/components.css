@@ -258,3 +258,15 @@ code { background: var(--bg); padding: 2px 6px; border-radius: 6px; font-size: 1
 .auto-here { background: #fff3c4; border-color: #e0a800; color: #4a3600; }
 .auto-away { background: #fff; border-color: var(--line); border-style: dashed; color: var(--muted); }
 .ride-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-row); background: #fff3c4; color: #4a3600; }
+
+.stand-lane { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; background: var(--road); padding: 10px; border-radius: 16px; }
+.lane-spot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 104px; border-radius: 12px; border: 2px solid; padding: 6px 2px; }
+.spot-icons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; min-height: 46px; }
+.lane-spot strong { font-size: 13px; font-weight: 800; }
+.lane-spot small { font-size: 11px; opacity: 0.7; }
+.spot-auto { background: #ffd84d; border-color: #e0a800; color: #3d2c00; }
+.spot-car { background: var(--busy-soft); border-color: var(--busy); color: var(--busy); }
+.spot-free { background: var(--free-soft); border-color: var(--free); color: var(--free); border-style: dashed; }
+.spot-ghost { opacity: 0.35; }
+.bay-kind { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; }
+.stand-math { font-size: 14px; font-weight: 600; }

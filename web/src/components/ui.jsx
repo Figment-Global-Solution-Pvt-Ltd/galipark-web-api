@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { AlertCircle, Ban, CarTaxiFront, CheckCircle2, Clock, Flag, Hourglass, PauseCircle, Store, Timer } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, Clock, Flag, Hourglass, PauseCircle, Store, Timer } from 'lucide-react';
+import AutoIcon from '@/components/AutoIcon';
 import { STATUS_LOOK } from '@/lib/status';
 import { fmtAgo } from '@/lib/format';
 import { useNow, useStore, useT } from '@/store/AppStore';
@@ -78,7 +79,7 @@ export function PageHeader({ title, subtitle, right }) {
   );
 }
 
-const STATUS_ICON = { free: CheckCircle2, occupied: Timer, soon: Hourglass, over: AlertCircle, reported: Flag, paused: PauseCircle, blocked: Ban, full: Store, stand: CarTaxiFront };
+const STATUS_ICON = { free: CheckCircle2, occupied: Timer, soon: Hourglass, over: AlertCircle, reported: Flag, paused: PauseCircle, blocked: Ban, full: Store, stand: AutoIcon };
 
 /** Status is always colour + icon + word, so it works for colour-blind users too. */
 export function StatusPill({ status, probably }) {

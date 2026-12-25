@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CarTaxiFront } from 'lucide-react';
+import AutoIcon from '@/components/AutoIcon';
 import { api } from '@/api';
 import { Button } from '@/components/ui';
 import { useApi } from '@/hooks/useApi';
@@ -32,7 +32,7 @@ export default function RideCard({ sessionId }) {
 
   return (
     <div className="ride-card">
-      <CarTaxiFront size={22} aria-hidden />
+      <AutoIcon size={28} aria-hidden />
       <div className="grow">
         <strong>{t('rideTitle')}</strong>
         <p className="small">{text}</p>

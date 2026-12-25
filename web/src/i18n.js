@@ -2,6 +2,16 @@
 // Missing Hindi/Marathi keys fall back to English (see translate below).
 
 const en = {
+  wordAuto: "AUTO",
+  wordCar: "CAR",
+  wordFree: "FREE",
+  standMath: "{here} autos here + {spare} spare place. {per} autos fit in 1 car space, so {bays} spaces are kept.",
+  newsAutoLeft: "An auto left. {n} autos here now.",
+  newsAutoCame: "An auto came back. {n} autos here now.",
+  newsCarLeft: "A car left {lane}.",
+  newsCarParked: "A car parked in {lane}.",
+  newsPassenger: "A passenger is waiting for an auto.",
+  newsAllow: "Turn on notifications",
   rideHere: "{n} autos are standing in this lane. You pay the driver directly.",
   stStand: "Kept for autos",
   standNav: "Auto stand",
@@ -273,6 +283,16 @@ const en = {
 
 
 const hi = {
+  wordAuto: "ऑटो",
+  wordCar: "कार",
+  wordFree: "खाली",
+  standMath: "{here} ऑटो यहाँ + {spare} अतिरिक्त जगह। 1 कार की जगह में {per} ऑटो आते हैं, इसलिए {bays} जगह रखी हैं।",
+  newsAutoLeft: "एक ऑटो गया। अब {n} ऑटो यहाँ हैं।",
+  newsAutoCame: "एक ऑटो लौटा। अब {n} ऑटो यहाँ हैं।",
+  newsCarLeft: "{lane} से एक कार गई।",
+  newsCarParked: "{lane} में एक कार खड़ी हुई।",
+  newsPassenger: "एक सवारी ऑटो का इंतज़ार कर रही है।",
+  newsAllow: "नोटिफ़िकेशन चालू करें",
   rideHere: "इसी गली में {n} ऑटो खड़े हैं। किराया सीधे चालक को दें।",
   stStand: "ऑटो के लिए",
   standNav: "ऑटो स्टैंड",
@@ -543,6 +563,16 @@ const hi = {
 };
 
 const mr = {
+  wordAuto: "ऑटो",
+  wordCar: "कार",
+  wordFree: "रिकामी",
+  standMath: "{here} ऑटो येथे + {spare} जादा जागा. 1 कारच्या जागेत {per} ऑटो मावतात, म्हणून {bays} जागा राखल्या आहेत.",
+  newsAutoLeft: "एक ऑटो गेला. आता येथे {n} ऑटो आहेत.",
+  newsAutoCame: "एक ऑटो परत आला. आता येथे {n} ऑटो आहेत.",
+  newsCarLeft: "{lane} मधून एक कार गेली.",
+  newsCarParked: "{lane} मध्ये एक कार उभी राहिली.",
+  newsPassenger: "एक प्रवासी ऑटोची वाट पाहत आहे.",
+  newsAllow: "सूचना सुरू करा",
   rideHere: "याच गल्लीत {n} ऑटो उभे आहेत. भाडे थेट चालकाला द्या.",
   stStand: "ऑटोसाठी",
   standNav: "ऑटो स्टँड",
