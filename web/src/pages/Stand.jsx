@@ -59,11 +59,17 @@ export default function Stand() {
       {stand ? (
         <div className="stack">
           {notify === 'default' ? <Button variant="light" block icon={Bell} onClick={() => Notification.requestPermission().then(setNotify)}>{t('newsAllow')}</Button> : null}
+          <div className="stand-how">
+            <h3>{t('standHowTitle')}</h3>
+            <ul>
+              {['standNotOwned', 'standHow1', 'standHow2', 'standHow3'].map((key) => <li key={key}>{t(key)}</li>)}
+            </ul>
+          </div>
+
           <Card className="stack">
             <div>
               <h2>{stand.name}</h2>
               <p className="small muted">{`${stand.laneName} · ${stand.hint}`}</p>
-              <p className="small muted">{t('standNotOwned')}</p>
             </div>
             <div className="stand-count">{t('standAutosHere', { n: stand.autosHere, total: stand.autosTotal })}</div>
             <StandLane stand={stand} />

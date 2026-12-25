@@ -2,6 +2,10 @@
 // Missing Hindi/Marathi keys fall back to English (see translate below).
 
 const en = {
+  standHowTitle: "How the sharing works",
+  standHow1: "Bays are held for the autos that are here. When autos leave, cars can park.",
+  standHow2: "An auto nobody marks counts as here, so no driver loses a place.",
+  standHow3: "A parked car driver can call an auto and pays the driver directly.",
   wordAuto: "AUTO",
   wordCar: "CAR",
   wordFree: "FREE",
@@ -283,6 +287,10 @@ const en = {
 
 
 const hi = {
+  standHowTitle: "साझेदारी कैसे चलती है",
+  standHow1: "जो ऑटो यहाँ हैं उनके लिए जगह रखी जाती है। ऑटो के जाने पर गाड़ी खड़ी हो सकती है।",
+  standHow2: "जिस ऑटो के बारे में कुछ न बताया जाए, उसे यहीं माना जाता है, इसलिए किसी चालक की जगह नहीं जाती।",
+  standHow3: "गाड़ी खड़ी करने वाला ऑटो बुला सकता है और किराया सीधे चालक को देता है।",
   wordAuto: "ऑटो",
   wordCar: "कार",
   wordFree: "खाली",
@@ -563,6 +571,10 @@ const hi = {
 };
 
 const mr = {
+  standHowTitle: "सामायिक वापर कसा चालतो",
+  standHow1: "येथे असलेल्या ऑटोसाठी जागा ठेवली जाते. ऑटो गेल्यावर वाहन उभे करता येते.",
+  standHow2: "ज्या ऑटोबद्दल काही सांगितले नाही तो येथेच आहे असे मानले जाते, त्यामुळे कोणाची जागा जात नाही.",
+  standHow3: "वाहन उभे करणारा ऑटो बोलावू शकतो आणि भाडे थेट चालकाला देतो.",
   wordAuto: "ऑटो",
   wordCar: "कार",
   wordFree: "रिकामी",
