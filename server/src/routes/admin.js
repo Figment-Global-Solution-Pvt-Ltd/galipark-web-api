@@ -1,10 +1,10 @@
 import { Router } from 'express';
 import { requireAdmin } from '../middleware/adminAuth.js';
 import { validate } from '../middleware/validate.js';
-import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, laneIdParam, photoBody, slotCodeParam, surveyBody } from '../schemas.js';
+import { adminAreaBody, adminLaneBody, adminSlotBody, adminSlotPatch, laneIdParam, photoBody, slotCodeParam, standBody, surveyBody } from '../schemas.js';
 
 /** Everything the admin portal needs. All routes need the admin key. */
-export function adminRoutes({ admin, city, surveys, keepers }) {
+export function adminRoutes({ admin, city, surveys, keepers, stands }) {
   const router = Router();
   router.use(requireAdmin);
 
@@ -27,6 +27,15 @@ export function adminRoutes({ admin, city, surveys, keepers }) {
   // keeper PINs for the shopkeeper "lane full" button
   router.get('/keepers', async (req, res) => res.json({ lanesWithPin: await keepers.lanesWithPin() }));
   router.post('/lanes/:id/keeper-pin', validate({ params: laneIdParam }), async (req, res) => res.status(201).json(await keepers.issuePin(req.valid.params.id)));
+
+  // shared auto stand: the written arrangement for a lane
+  router.put('/lanes/:id/stand', validate({ params: laneIdParam, body: standBody }), async (req, res) => {
+    res.json(await stands.save(req.valid.params.id, req.valid.body));
+  });
+  router.delete('/lanes/:id/stand', validate({ params: laneIdParam }), async (req, res) => {
+    await stands.remove(req.valid.params.id);
+    res.status(204).end();
+  });
 
   // field survey
   router.put('/lanes/:id/survey', validate({ params: laneIdParam, body: surveyBody }), async (req, res) => {

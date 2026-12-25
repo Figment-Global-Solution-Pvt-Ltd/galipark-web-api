@@ -34,6 +34,9 @@ export const config = {
     quarantineReports: 2, // this many different devices reporting "blocked" or "wrong sign" ...
     quarantineWindowMin: 30, // ... within this many minutes ...
     quarantineMin: 120, // ... pauses the slot for this long (it shows as "blocked" and drivers are sent elsewhere)
+    standOutMin: 90, // an auto that said "I am leaving" is counted away for this long, then as back again
+    standMinBorrowMin: 15, // within this time of the stand's busy hours no more of the autos' bays are lent out
+    rideWaitMin: 10, // a passenger's request for an auto lasts this long
     maxVehiclesPerDevice: 4,
     minDurationMin: 1, // 1 minute exists for the live demo. Real stays are 30 minutes to 4 hours
     maxDurationMin: 480,

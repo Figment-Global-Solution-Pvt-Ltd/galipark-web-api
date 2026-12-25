@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { config } from '../src/config.js';
 import { calcFee } from '../src/lib/fee.js';
+import { hashPin } from '../src/services/keepers.js';
 import { AREAS, HOSTS, LANES, OTHER_DRIVERS, OTHER_DRIVERS_DEVICE, PRIVATE_RULES, PUBLIC_RULES, SLOTS } from './seed-data.js';
 
 const here = (file) => new URL(file, import.meta.url);
@@ -102,8 +103,22 @@ async function demo(db) {
     }
     n++;
   }
+  await demoStand(db, now);
   console.log('demo activity refreshed (other drivers parked now, host history for the last 7 days)');
 }
+
+// A DEMO shared auto stand (no real drivers were asked): Sitabuldi Lane 10, 12 autos, 3 of them standing there now.
+async function demoStand(db, now) {
+  const lane = 'L-SIT-10';
+  await db.query(
+    `INSERT INTO lane_stands (lane_id, name, autos_total, autos_per_bay, max_bays, reserve, peaks, max_stay_min, agreed_count)
+     VALUES ($1, 'Cinema Road auto stand (demo)', 12, 3, 4, 1, '08:00-10:30,17:30-20:30', 60, 9) ON CONFLICT (lane_id) DO NOTHING`, [lane]);
+  await db.query('DELETE FROM stand_autos WHERE lane_id = $1', [lane]);
+  for (let autoNo = 4; autoNo <= 12; autoNo++) await db.query('INSERT INTO stand_autos (lane_id, auto_no, out_at) VALUES ($1,$2,$3)', [lane, autoNo, new Date(now)]);
+  // a known PIN for the demo only, and never over a PIN the team has already given
+  await db.query('UPDATE lanes SET keeper_pin_hash = $2 WHERE id = $1 AND keeper_pin_hash IS NULL', [lane, hashPin(lane, DEMO_STAND_PIN)]);
+}
+const DEMO_STAND_PIN = '246810';
 
 const commands = { schema, seed, demo };
 

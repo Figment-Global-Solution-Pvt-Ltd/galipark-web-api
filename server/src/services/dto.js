@@ -53,6 +53,7 @@ export const slotDto = (slot, state) => ({
   confirmedAt: iso(state.confirmedAt), // when we last KNEW it was free (someone left, or tapped "still free")
   confidence: state.confidence ?? null, // free slots only: 'confirmed' (recent) or 'unconfirmed' (shown as "Probably free")
   updatedAt: iso(state.lastActivityAt), // last time anyone parked, left or reported here (null = nothing yet)
+  stand: state.stand ?? null, // lanes with a shared auto stand only: autos there now, and the longest stay on this bay
   session: state.session ? publicSessionDto(state.session) : null,
 });
 

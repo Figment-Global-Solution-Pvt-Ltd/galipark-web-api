@@ -5,6 +5,7 @@ const KEY_FOR_CODE = {
   PLATE_DUPLICATE: 'plateDuplicate',
   VEHICLE_PARKED: 'cantRemoveParked',
   SLOT_NOT_FREE: 'justTaken',
+  STAND_HELD: 'standHeldNote',
 };
 
 export function errorMessage(t, err) {

@@ -3,7 +3,7 @@ import { config } from '../config.js';
 import { badRequest, notFound, tooMany, unauthorized } from '../errors.js';
 
 const MIN = 60 * 1000;
-const hashPin = (laneId, pin) => createHash('sha256').update(`galipark:${laneId}:${pin}`).digest('hex');
+export const hashPin = (laneId, pin) => createHash('sha256').update(`galipark:${laneId}:${pin}`).digest('hex');
 
 /**
  * The shopkeeper / watchman "lane full" button.
@@ -42,6 +42,8 @@ export function createKeepersService({ repos, clock }) {
   }
 
   return {
+    checkPin, // the shared auto stand uses the same lane PIN
+
     /** Admin: makes a new PIN for a lane (the old one stops working). The PIN is shown once and never stored. */
     async issuePin(laneId) {
       await requireLane(laneId);

@@ -40,13 +40,15 @@ export default function LaneMap({ title, bays, stateOf, selectedId, onPick, comp
 }
 
 /** The key under the map: Free / Taken / Selected / Paused. */
-export function LaneLegend() {
+export function LaneLegend({ bays = [] }) {
   const t = useT();
   const items = [
     ['free', t('legendFree')],
     ['busy', t('legendTaken')],
     ['selected', t('legendSelected')],
     ['off', t('legendOff')],
+    // the yellow key only where a lane is shared with an auto stand
+    ...(bays.some((b) => b.stand) ? [['stand', t('stStand')]] : []),
   ];
   return (
     <div className="legend">

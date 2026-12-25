@@ -28,6 +28,9 @@ export const colors = {
   off: '#6F7C90',
   offSoft: '#E7EBF1',
 
+  stand: '#6B4E00',
+  standSoft: '#FFF3C4',
+
   road: '#38445A',
   roadLine: '#F6C945',
 };

@@ -2,7 +2,7 @@ export type Lang = 'en' | 'hi' | 'mr';
 export type VehicleType = 'car' | 'bike';
 export type SlotKind = 'public' | 'private';
 export type AreaId = string; // areas come from the server
-export type Status = 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked' | 'full';
+export type Status = 'free' | 'occupied' | 'soon' | 'over' | 'reported' | 'paused' | 'blocked' | 'full' | 'stand';
 
 export interface Area {
   id: AreaId;
@@ -48,6 +48,8 @@ export interface Slot {
   updatedAt?: number;
   /** when we last KNEW it was free (someone left or tapped "still free"); free slots older than 45 min are only "probably free" */
   confirmedAt?: number;
+  /** set on lanes with a shared auto stand: autos there now, and the longest stay allowed on this bay */
+  stand?: { name: string; autosHere: number; autosTotal: number; maxStayMin: number } | null;
 }
 
 export interface Vehicle {

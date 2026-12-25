@@ -129,8 +129,9 @@ cd web && npm install && npm run dev                                            
 | full | a shopkeeper marked the whole lane full (lane-level hold) |
 | reported | a driver reported "occupied but looks free": busy 30 min |
 | paused | the host or admin paused it |
+| stand | held for the autos of a shared auto stand (Twist P5, `lib/standShare.js`, `docs/ROUND2.md`) |
 
-Priority: paused > running session > blocked > full > reported > free. Rule numbers are in `server/src/config.js` (`rules`).
+Priority: paused > running session > blocked > full > stand > reported > free. Rule numbers are in `server/src/config.js` (`rules`).
 
 **Extra, on free slots:** `confidence` is `confirmed` if someone parked/left/tapped "still free" in the last 45 min (`freshMin`), else `unconfirmed`, shown as **"Probably free"**. `updatedAt` = last time anything happened on the slot; `confirmedAt` = last time we KNEW it was free.
 

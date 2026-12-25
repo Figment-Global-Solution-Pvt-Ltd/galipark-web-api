@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BarChart3, CarFront, Radio, Store, ChevronRight, Home, Languages, ShieldCheck, Wrench } from 'lucide-react';
+import { BarChart3, CarFront, CarTaxiFront, Radio, Store, ChevronRight, Home, Languages, ShieldCheck, Wrench } from 'lucide-react';
 import { Card, PageHeader } from '@/components/ui';
 import { LANGUAGES } from '@/i18n';
 import { useStore, useT } from '@/store/AppStore';
@@ -13,6 +13,7 @@ export default function Profile() {
     { to: '/vehicles', icon: CarFront, title: t('myVehicles'), body: `${vehicles.length} / 4` },
     { to: '/host', icon: Home, title: t('earnTitle'), body: t('earnBody') },
     { to: '/keeper', icon: Store, title: t('keeperTitle'), body: t('keeperBody') },
+    { to: '/stand', icon: CarTaxiFront, title: t('standTitle'), body: t('standBody') },
     { to: '/live', icon: Radio, title: t('liveCityTitle'), body: t('liveCityBody') },
     { to: '/impact', icon: BarChart3, title: t('impactTitle'), body: t('impactBody') },
     { to: '/admin', icon: ShieldCheck, title: 'Admin portal', body: 'Add places and slots, verify, pause' },

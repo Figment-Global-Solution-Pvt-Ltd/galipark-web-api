@@ -7,7 +7,7 @@ let counter = 0;
 const nextId = (p) => `${p}_${++counter}`;
 
 export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
-  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [], surveys: new Map(), photos: [], holds: [], pins: new Map() };
+  const state = { slots: [...slots], vehicles: [], sessions: [], reports: [], surveys: new Map(), photos: [], holds: [], pins: new Map(), stands: new Map(), outs: [], rides: [] };
 
   return {
     state,
@@ -93,6 +93,25 @@ export function createFakeRepos({ slots = [], lanes = [], areas = [] } = {}) {
       getPinHash: async (laneId) => state.pins.get(laneId) ?? null,
       setPinHash: async (laneId, hash) => { state.pins.set(laneId, hash); },
       lanesWithPin: async () => new Set(state.pins.keys()),
+    },
+    stands: {
+      listByLanes: async (ids) => [...state.stands.values()].filter((s) => ids.includes(s.laneId)),
+      list: async () => [...state.stands.values()],
+      find: async (id) => state.stands.get(id) ?? null,
+      save: async (s) => { const row = { createdAt: new Date(0), ...s }; state.stands.set(s.laneId, row); return row; },
+      remove: async (id) => state.stands.delete(id),
+      listOut: async (ids) => state.outs.filter((o) => ids.includes(o.laneId)),
+      setOut: async (laneId, autoNo, outAt) => { state.outs = state.outs.filter((o) => !(o.laneId === laneId && o.autoNo === autoNo)); state.outs.push({ laneId, autoNo, outAt }); },
+      setHere: async (laneId, autoNo) => { state.outs = state.outs.filter((o) => !(o.laneId === laneId && o.autoNo === autoNo)); },
+      createRide: async (r) => { const row = { id: nextId('ride'), autoNo: null, acceptedAt: null, ...r }; state.rides.push(row); return row; },
+      latestRide: async (sessionId, since) => state.rides.filter((r) => r.sessionId === sessionId && r.createdAt >= since).at(-1) ?? null,
+      listWaitingRides: async (laneId, since) => state.rides.filter((r) => r.laneId === laneId && !r.acceptedAt && r.createdAt >= since),
+      takeRide: async (laneId, id, autoNo, at, since) => {
+        const r = state.rides.find((x) => x.id === id && x.laneId === laneId && !x.acceptedAt && x.createdAt >= since);
+        if (r) Object.assign(r, { autoNo, acceptedAt: at });
+        return r ?? null;
+      },
+      rideCounts: async (laneId) => { const mine = state.rides.filter((r) => r.laneId === laneId); return { asked: mine.length, taken: mine.filter((r) => r.acceptedAt).length }; },
     },
     reports: {
       create: async (r) => { state.reports.push({ id: nextId('r'), ...r }); },

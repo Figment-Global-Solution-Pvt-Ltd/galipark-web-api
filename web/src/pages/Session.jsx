@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlarmClock, Flag, Hourglass, LogOut, Navigation, PlusCircle, Wallet } from 'lucide-react';
 import Plate from '@/components/Plate';
 import PaySheet from '@/components/PaySheet';
+import RideCard from '@/components/RideCard';
 import ReportSheet from '@/components/ReportSheet';
 import TimerRing from '@/components/TimerRing';
 import { Button, EmptyState, Sheet } from '@/components/ui';
@@ -105,6 +106,7 @@ export default function Session() {
               <Button small onClick={() => setPayOpen(true)}>{t('payShort')}</Button>
             </div>
           ) : null}
+          <RideCard sessionId={session.id} />
           <dl className="summary">
             <div><dt>{t('fee')}</dt><dd>{session.fee > 0 ? `${rupee(session.fee)}${session.paid ? ` · ${t('paid')}` : ''}` : t('freeOfCost')}</dd></div>
             <div><dt>{t('started')}</dt><dd>{fmtTime(session.startedAt)}</dd></div>

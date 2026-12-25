@@ -42,6 +42,7 @@ export default function Layout() {
               <NavLink key={to} to={to} end={end} className={main ? 'topnav-main' : ''}>{label}</NavLink>
             ))}
             <NavLink to="/live">{t('liveCityTitle')}</NavLink>
+            <NavLink to="/stand">{t('standNav')}</NavLink>
             <NavLink to="/host">Host</NavLink>
             <NavLink to="/impact">City impact</NavLink>
             <NavLink to="/admin">Admin</NavLink>

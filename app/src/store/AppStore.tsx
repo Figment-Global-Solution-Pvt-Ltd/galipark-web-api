@@ -69,6 +69,8 @@ interface StoreValue extends Persisted {
   reportedUntil: Record<string, number>;
   blockedUntil: Record<string, number>;
   fullInfo: Record<string, { until: number; by?: string }>;
+  /** bays kept for the autos of a shared stand */
+  held: Record<string, boolean>;
   /** server time minus phone time, in ms (the demo "skip ahead" moves the server clock) */
   offset: number;
   alert: AlertState;
@@ -174,6 +176,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     for (const v of views) if (v.full) out[v.slot.id] = v.full;
     return out;
   }, [views]);
+  const held = useMemo(() => {
+    const out: Record<string, boolean> = {};
+    for (const v of views) if (v.held) out[v.slot.id] = true;
+    return out;
+  }, [views]);
   const blockedUntil = useMemo(() => {
     const out: Record<string, number> = {};
     for (const v of views) if (v.blockedUntil) out[v.slot.id] = v.blockedUntil;
@@ -199,7 +206,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const t = (key: Key, vars?: Record<string, string | number>) => translate(pRef.current.lang, key, vars);
     const tell = (err: unknown) => {
       const e = err as ApiError;
-      const known: Record<string, Key> = { SLOT_NOT_FREE: 'justTaken', PLATE_INVALID: 'plateInvalid', PLATE_DUPLICATE: 'plateDuplicate', VEHICLE_PARKED: 'cantRemoveParked' };
+      const known: Record<string, Key> = { SLOT_NOT_FREE: 'justTaken', PLATE_INVALID: 'plateInvalid', PLATE_DUPLICATE: 'plateDuplicate', VEHICLE_PARKED: 'cantRemoveParked', STAND_HELD: 'standHeldNote' };
       const message = e.code === 'MAX_VEHICLES' ? t('maxVehicles', { n: MAX_VEHICLES }) : known[e.code] ? t(known[e.code]) : e.message ?? 'Something went wrong';
       errorHandler.current?.(message);
     };
@@ -310,8 +317,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<StoreValue>(
-    () => ({ ...p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, fullInfo, offset, alert, actions }),
-    [p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, fullInfo, offset, alert, actions],
+    () => ({ ...p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, fullInfo, held, offset, alert, actions }),
+    [p, hydrated, connection, areas, lanes, slots, vehicles, mine, others, reportedUntil, blockedUntil, fullInfo, held, offset, alert, actions],
   );
 
   return (
@@ -350,10 +357,10 @@ export function useT() {
 
 /** Returns a function that gives the live state of any slot. */
 export function useSlotState(): (slot: Slot) => SlotState {
-  const { mine, others, reportedUntil, blockedUntil, fullInfo } = useStore();
+  const { mine, others, reportedUntil, blockedUntil, fullInfo, held } = useStore();
   const now = useNow();
   const all = useMemo(() => [...mine, ...others], [mine, others]);
-  return useCallback((slot: Slot) => slotState(slot, all, now, reportedUntil[slot.id], blockedUntil[slot.id], fullInfo[slot.id]), [all, now, reportedUntil, blockedUntil, fullInfo]);
+  return useCallback((slot: Slot) => slotState(slot, all, now, reportedUntil[slot.id], blockedUntil[slot.id], fullInfo[slot.id], held[slot.id]), [all, now, reportedUntil, blockedUntil, fullInfo, held]);
 }
 
 /** Look up a lane or an area (they come from the server now, not from a hardcoded list). */

@@ -3,6 +3,11 @@ import type { Lang } from '@/types';
 // Driver-facing screens are translated. The host dashboard, city impact and demo tools stay in English.
 
 const en = {
+  stStand: "Kept for autos",
+  standHeldNote: "This bay is kept for the autos. It opens when autos leave.",
+  standLimitNote: "This lane is shared with autos: stay up to {n} min on this bay.",
+  standAutosHere: "{n} of {total} autos here",
+  detailBlocked: "Drivers reported this bay as blocked. It is paused for a while.",
   addFirstSub: 'Save it once. Next time you only scan and choose the time.',
   addFirstTitle: 'Add your vehicle',
   addVehicle: 'Add vehicle',
@@ -205,6 +210,11 @@ const en = {
 export type Key = keyof typeof en;
 
 const hi: Record<Key, string> = {
+  stStand: "ऑटो के लिए",
+  standHeldNote: "यह जगह ऑटो के लिए रखी है। ऑटो के जाने पर खुलेगी।",
+  standLimitNote: "यह गली ऑटो के साथ साझा है: इस जगह अधिकतम {n} मिनट रुकें।",
+  standAutosHere: "{total} में से {n} ऑटो यहाँ हैं",
+  detailBlocked: "ड्राइवरों ने बताया कि यह जगह बंद है। इसे कुछ समय के लिए रोका गया है।",
   addFirstSub: 'एक बार सेव करें। अगली बार सिर्फ़ स्कैन करें और समय चुनें।',
   addFirstTitle: 'अपना वाहन जोड़ें',
   addVehicle: 'वाहन जोड़ें',
@@ -405,6 +415,11 @@ const hi: Record<Key, string> = {
 };
 
 const mr: Record<Key, string> = {
+  stStand: "ऑटोसाठी",
+  standHeldNote: "ही जागा ऑटोसाठी ठेवली आहे. ऑटो गेल्यावर खुली होईल.",
+  standLimitNote: "ही गल्ली ऑटोसोबत सामायिक आहे: या जागेवर जास्तीत जास्त {n} मिनिटे थांबा.",
+  standAutosHere: "{total} पैकी {n} ऑटो येथे आहेत",
+  detailBlocked: "वाहनचालकांनी ही जागा अडवलेली असल्याचे कळवले आहे. ती काही वेळासाठी थांबवली आहे.",
   addFirstSub: 'एकदा सेव्ह करा. पुढच्या वेळी फक्त स्कॅन करा आणि वेळ निवडा.',
   addFirstTitle: 'तुमचे वाहन जोडा',
   addVehicle: 'वाहन जोडा',

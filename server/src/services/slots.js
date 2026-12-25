@@ -2,6 +2,7 @@ import { config } from '../config.js';
 import { notFound } from '../errors.js';
 import { quarantineUntil } from '../lib/quarantine.js';
 import { slotState } from '../lib/slotState.js';
+import { standShare, stayLimit } from '../lib/standShare.js';
 import { areaDto, laneDto, slotDto } from './dto.js';
 
 const MIN = 60 * 1000;
@@ -11,13 +12,37 @@ const MIN = 60 * 1000;
  * Used by the driver screens (list, map, scan) and by the host and city services.
  */
 export function createSlotsService({ repos, clock }) {
+  /**
+   * For lanes with a shared auto stand: Map(slotCode -> { info, held }). The share depends on every car bay of the lane,
+   * so those are read again here even when only one slot was asked for.
+   */
+  async function standsFor(laneIds, now) {
+    const stands = await repos.stands.listByLanes(laneIds);
+    const out = new Map();
+    if (stands.length === 0) return out;
+    const outs = await repos.stands.listOut(stands.map((s) => s.laneId));
+    for (const stand of stands) {
+      const bays = (await repos.slots.list({ laneId: stand.laneId, onlyVerified: true })).filter((b) => b.vehicle === 'car' && b.active);
+      const parked = new Set((await repos.sessions.listActiveBySlots(bays.map((b) => b.code))).map((s) => s.slotCode));
+      const share = standShare(stand, outs.filter((o) => o.laneId === stand.laneId), now, bays.filter((b) => !parked.has(b.code)).map((b) => b.code));
+      for (const bay of bays) {
+        out.set(bay.code, {
+          held: share.held.has(bay.code) ? { until: share.peakEndsAt } : undefined,
+          info: { name: stand.name, autosHere: share.autosHere, autosTotal: stand.autosTotal, maxStayMin: stayLimit(stand, share, bay.code) },
+        });
+      }
+    }
+    return out;
+  }
+
   /** Adds the live state to a list of slots with 2 queries (not 2 per slot). */
   async function withState(slots) {
     if (slots.length === 0) return [];
     const now = clock();
     const codes = slots.map((s) => s.code);
     const laneIds = [...new Set(slots.map((s) => s.laneId))];
-    const [holds, sessions, lastSession, reports] = await Promise.all([
+    const [stands, holds, sessions, lastSession, reports] = await Promise.all([
+      standsFor(laneIds, now),
       repos.holds.listActive(laneIds, now),
       repos.sessions.listActiveBySlots(codes),
       repos.sessions.lastActivityBySlots(codes),
@@ -40,12 +65,12 @@ export function createSlotsService({ repos, clock }) {
       // a "still free" tap that is newer than an "occupied" report cancels it: the latest word from the street wins
       const occ = occupiedAt.get(slot.code);
       const reportedUntil = occ && !(freeAt.get(slot.code) > occ) ? new Date(occ.getTime() + config.rules.reportMin * MIN) : undefined;
-      const state = slotState(slot, sessionOf.get(slot.code), now, reportedUntil, quarantineUntil(byCode.get(slot.code) ?? [], now), holds.get(slot.laneId));
+      const state = slotState(slot, sessionOf.get(slot.code), now, reportedUntil, quarantineUntil(byCode.get(slot.code) ?? [], now), holds.get(slot.laneId), stands.get(slot.code)?.held);
       // when did we last KNOW it was free: someone left, or someone tapped "still free". A lapsed "occupied" report proves nothing.
       const sessionAt = lastSession.get(slot.code);
       const confirmedAt = [sessionAt, freeAt.get(slot.code)].filter(Boolean).sort((x, y) => y - x)[0] ?? null;
       const confidence = state.status !== 'free' ? null : confirmedAt && now - confirmedAt <= config.rules.freshMin * MIN ? 'confirmed' : 'unconfirmed';
-      return { slot, state: { ...state, lastActivityAt: lastAt.get(slot.code) ?? null, confirmedAt, confidence } };
+      return { slot, state: { ...state, stand: stands.get(slot.code)?.info ?? null, lastActivityAt: lastAt.get(slot.code) ?? null, confirmedAt, confidence } };
     });
   }
 
@@ -81,7 +106,7 @@ export function createSlotsService({ repos, clock }) {
       if (reason === 'free') {
         // "Yes, still free" only counts when nobody is booked there, and once per phone per few minutes
         const [{ state }] = await withState([slot]);
-        const busy = ['occupied', 'soon', 'over'].includes(state.status);
+        const busy = ['occupied', 'soon', 'over', 'stand'].includes(state.status);
         const recent = await repos.reports.listSince([code], new Date(now.getTime() - config.rules.confirmDedupeMin * MIN));
         if (busy || recent.some((r) => r.reason === 'free' && r.deviceId === deviceId)) return { ok: true, counted: false, markedOccupied: false, slotPaused: false };
       }

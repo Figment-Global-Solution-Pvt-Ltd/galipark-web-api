@@ -80,7 +80,7 @@ export function createCityService({ repos, slotsService, clock }) {
         slots: {
           open: open.length, free,
           full: withState.filter((x) => x.state.status === 'full').length, // marked full by a shopkeeper
-          parked: open.length - free - withState.filter((x) => ['blocked', 'full'].includes(x.state.status)).length,
+          parked: open.length - free - withState.filter((x) => ['blocked', 'full', 'stand'].includes(x.state.status)).length,
         },
         lastActivityAt: lastAt ? lastAt.toISOString() : null,
         areas: byArea,
@@ -107,9 +107,9 @@ export function createCityService({ repos, slotsService, clock }) {
         .sort((a, b) => b.minutesOver - a.minutesOver);
 
       const open = withState.filter((x) => x.state.status !== 'paused').length;
-      const inUse = withState.length - count('free') - count('paused') - count('blocked');
+      const inUse = withState.length - count('free') - count('paused') - count('blocked') - count('stand');
       return {
-        slots: { total: withState.length, free: count('free'), occupied: count('occupied') + count('soon') + count('reported'), overstay: count('over'), paused: count('paused'), blocked: count('blocked'), full: count('full') },
+        slots: { total: withState.length, free: count('free'), occupied: count('occupied') + count('soon') + count('reported'), overstay: count('over'), paused: count('paused'), blocked: count('blocked'), full: count('full'), stand: count('stand') },
         parkedNow: sessions.length,
         utilisationPct: open ? Math.round((inUse / open) * 100) : 0,
         overstays,

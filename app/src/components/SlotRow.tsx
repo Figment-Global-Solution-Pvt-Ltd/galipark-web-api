@@ -34,6 +34,8 @@ export function useStatusText() {
         return t('stFull');
       case 'blocked':
         return t('stBlocked');
+      case 'stand':
+        return t('stStand');
       default:
         return t('stPaused');
     }

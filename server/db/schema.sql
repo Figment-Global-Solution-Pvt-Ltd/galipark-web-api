@@ -149,3 +149,40 @@ CREATE TABLE IF NOT EXISTS lane_holds (
   released_at  timestamptz                                -- set when the keeper taps "space again"
 );
 CREATE INDEX IF NOT EXISTS lane_holds_lane_idx ON lane_holds (lane_id, until DESC);
+
+-- ---------- shared auto stand ("Saanjha Gali") ----------
+-- A public lane where autos already wait. It is not theirs and they are not removed: a written arrangement says how many
+-- bays they get, and bays they do not need are released to drivers. See src/lib/standShare.js.
+CREATE TABLE IF NOT EXISTS lane_stands (
+  lane_id        text PRIMARY KEY REFERENCES lanes(id) ON DELETE CASCADE,
+  name           text NOT NULL,
+  autos_total    integer NOT NULL CHECK (autos_total BETWEEN 1 AND 40),
+  autos_per_bay  integer NOT NULL CHECK (autos_per_bay BETWEEN 1 AND 4),   -- measured on the spot
+  max_bays       integer NOT NULL CHECK (max_bays >= 1),                   -- the most bays the autos ever get
+  reserve        integer NOT NULL DEFAULT 1 CHECK (reserve >= 0),          -- room kept for autos coming back
+  peaks          text NOT NULL DEFAULT '',                                 -- '08:00-10:30,17:30-20:30' (India time)
+  max_stay_min   integer NOT NULL DEFAULT 60 CHECK (max_stay_min >= 15),
+  agreed_count   integer NOT NULL CHECK (agreed_count >= 0),               -- how many of the drivers agreed
+  created_at     timestamptz NOT NULL DEFAULT now()
+);
+
+-- a row = this auto is away on a ride. No row = it is counted as standing there.
+CREATE TABLE IF NOT EXISTS stand_autos (
+  lane_id  text NOT NULL REFERENCES lanes(id) ON DELETE CASCADE,
+  auto_no  integer NOT NULL CHECK (auto_no >= 1),
+  out_at   timestamptz NOT NULL,
+  PRIMARY KEY (lane_id, auto_no)
+);
+
+-- a driver who has just parked asks the stand for an auto for the last stretch
+CREATE TABLE IF NOT EXISTS ride_requests (
+  id           uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  lane_id      text NOT NULL REFERENCES lanes(id) ON DELETE CASCADE,
+  session_id   uuid NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+  device_id    text NOT NULL,
+  created_at   timestamptz NOT NULL,
+  auto_no      integer,
+  accepted_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS ride_requests_lane_idx ON ride_requests (lane_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS ride_requests_session_idx ON ride_requests (session_id, created_at DESC);

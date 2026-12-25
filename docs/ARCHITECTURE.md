@@ -27,6 +27,7 @@ Computed on every read from the clock, never stored, so no background job exists
 | over | ended more than 10 minutes ago, still there |
 | reported | somebody reported "occupied but shows free", marked busy for 30 minutes |
 | paused | host switched the slot off |
+| stand | held for the autos of a shared auto stand (`server/src/lib/standShare.js`) |
 
 Every slot also carries `updatedAt` (the last time anyone parked, left or reported there). Live screens learn about changes through `GET /api/stream` (Server-Sent Events): after any successful write the server sends a small `change` nudge and the screen re-reads `/api/slots`. See `server/src/lib/events.js`.
 

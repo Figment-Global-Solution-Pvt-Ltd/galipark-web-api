@@ -4,6 +4,7 @@ import { createHoldsRepository } from './holds.js';
 import { createReportsRepository } from './reports.js';
 import { createSessionsRepository } from './sessions.js';
 import { createSlotsRepository } from './slots.js';
+import { createStandsRepository } from './stands.js';
 import { createSurveysRepository } from './surveys.js';
 import { createVehiclesRepository } from './vehicles.js';
 import { databaseNotReady } from '../errors.js';
@@ -21,6 +22,7 @@ export function createRepositories(db = null) {
     holds: createHoldsRepository(db ?? unavailable),
     reports: createReportsRepository(db ?? unavailable),
     surveys: createSurveysRepository(db ?? unavailable),
+    stands: createStandsRepository(db ?? unavailable),
     demo: createDemoRepository(db ?? unavailable),
   };
   return repos;

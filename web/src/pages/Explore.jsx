@@ -84,7 +84,7 @@ export default function Explore() {
                 stateOf={stateOf}
                 onPick={(bay) => navigate(`/book/${bay.id}`)}
               />
-              <LaneLegend />
+              <LaneLegend bays={heroBays} />
             </div>
           ) : null}
         </div>

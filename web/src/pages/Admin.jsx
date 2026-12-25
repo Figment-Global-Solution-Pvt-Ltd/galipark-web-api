@@ -8,6 +8,7 @@ import Plate from '@/components/Plate';
 import KeepersTab from '@/components/KeepersTab';
 import PhotoReview from '@/components/PhotoReview';
 import SurveyTab from '@/components/SurveyTab';
+import StandTab from '@/components/StandTab';
 import { Button, Card, Chip, PageHeader, Segmented, Sheet, StatusPill } from '@/components/ui';
 import VehicleIcon from '@/components/VehicleIcon';
 import { useApi } from '@/hooks/useApi';
@@ -81,6 +82,7 @@ function Portal({ onSignOut }) {
         { key: 'survey', label: 'Field survey' },
         { key: 'photos', label: 'Photo review' },
         { key: 'keepers', label: 'Keepers' },
+        { key: 'stand', label: 'Auto stand' },
         { key: 'overview', label: 'Overview' },
       ]} />
       {tab === 'slots' ? <SlotsTab /> : null}
@@ -88,6 +90,7 @@ function Portal({ onSignOut }) {
       {tab === 'survey' ? <SurveyTab /> : null}
       {tab === 'photos' ? <PhotoReview /> : null}
       {tab === 'keepers' ? <KeepersTab /> : null}
+      {tab === 'stand' ? <StandTab /> : null}
       {tab === 'overview' ? <OverviewTab /> : null}
     </div>
   );

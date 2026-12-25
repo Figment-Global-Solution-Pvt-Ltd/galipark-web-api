@@ -19,6 +19,16 @@ export const api = {
   slot: async (code) => mapSlot((await request(`/api/slots/${code}`)).slot),
   report: (code, reason) => request(`/api/slots/${code}/reports`, { method: 'POST', body: { reason } }),
 
+  // ---- shared auto stand ----
+  stands: async () => (await request('/api/stands')).stands,
+  stand: (laneId) => request(`/api/stands/${laneId}`),
+  standAuto: (laneId, body) => request(`/api/stands/${laneId}/autos`, { method: 'POST', body }),
+  takeRide: (laneId, rideId, body) => request(`/api/stands/${laneId}/rides/${rideId}/take`, { method: 'POST', body }),
+  rideFor: (sessionId) => request(`/api/rides${qs({ sessionId })}`),
+  askRide: (sessionId) => request('/api/rides', { method: 'POST', body: { sessionId } }),
+  saveStand: (laneId, body) => request(`/api/admin/lanes/${laneId}/stand`, { method: 'PUT', body }),
+  removeStand: (laneId) => request(`/api/admin/lanes/${laneId}/stand`, { method: 'DELETE' }),
+
   // ---- driver ----
   vehicles: async () => (await request('/api/vehicles')).vehicles,
   addVehicle: async (v) => (await request('/api/vehicles', { method: 'POST', body: v })).vehicle,

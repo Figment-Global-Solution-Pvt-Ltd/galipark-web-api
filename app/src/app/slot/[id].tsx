@@ -66,6 +66,10 @@ export default function SlotScreen() {
         return t('detailOver');
       case 'reported':
         return t('detailReported');
+      case 'stand':
+        return t('standHeldNote');
+      case 'blocked':
+        return t('detailBlocked');
       default:
         return t('detailPaused');
     }
@@ -137,6 +141,13 @@ export default function SlotScreen() {
           </View>
         ) : null}
 
+        {slot.stand ? (
+          <View style={styles.stand}>
+            <Text style={type.h3}>{t('standAutosHere', { n: slot.stand.autosHere, total: slot.stand.autosTotal })}</Text>
+            <Text style={type.small}>{t('standLimitNote', { n: slot.stand.maxStayMin })}</Text>
+          </View>
+        ) : null}
+
         <View style={styles.grid}>
           <Info icon="pricetag" label={t('price')} value={slot.pricePerHour > 0 ? `${rupee(slot.pricePerHour)}${t('perHour')}` : t('freeOfCost')} />
           <Info icon={slot.vehicle === 'car' ? 'car-sport' : 'bicycle'} label={t('forVehicle')} value={slot.vehicle === 'car' ? t('car') : t('bike')} />
@@ -179,6 +190,7 @@ export default function SlotScreen() {
 
 const styles = StyleSheet.create({
   flag: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  stand: { marginTop: 14, backgroundColor: colors.standSoft, borderRadius: radius.card, padding: 14, gap: 4 },
   confirm: { marginTop: 14, backgroundColor: colors.freeSoft, borderRadius: radius.card, padding: 14, gap: 4 },
   confirmBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, borderRadius: radius.row, borderWidth: 1.5, backgroundColor: '#FFFFFF', paddingHorizontal: 8 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.card, padding: 16, marginTop: 14 },

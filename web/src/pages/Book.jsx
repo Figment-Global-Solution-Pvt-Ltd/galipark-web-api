@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Bell, Bike, CarFront, ChevronRight, EyeOff, Flag, Footprints, Navigation, Plus, QrCode, ShieldCheck } from 'lucide-react';
 import LaneMap, { LaneLegend } from '@/components/LaneMap';
 import ConfirmFree from '@/components/ConfirmFree';
@@ -78,7 +78,7 @@ export default function Book() {
 
   const pickBay = (bay, state) => {
     if (state.status !== 'free') {
-      actions.showToast(t('takenUntil', { time: fmtTime(state.until ?? now) }), 'warn');
+      actions.showToast(state.status === 'stand' ? t('standHeldNote') : t('takenUntil', { time: fmtTime(state.until ?? now) }), 'warn');
       return;
     }
     navigate(`/book/${bay.id}`, { replace: true });
@@ -92,6 +92,12 @@ export default function Book() {
   };
 
   const vehicle = vehicles.find((v) => v.id === vehicleId);
+  // on a lane shared with an auto stand a stay has a limit
+  const stayLimit = slot?.stand?.maxStayMin ?? null;
+  const durations = !stayLimit ? DURATIONS : [...new Set([...DURATIONS.filter((d) => d === 1 || d <= stayLimit), ...(stayLimit < 60 ? [stayLimit] : [])])];
+  useEffect(() => {
+    if (stayLimit && durationMin > stayLimit) setDurationMin(stayLimit);
+  }, [stayLimit, durationMin]);
   const state = slot ? stateOf(slot) : null;
   const stillFree = state?.status === 'free';
   const lane = laneOf(slot);
@@ -173,7 +179,7 @@ export default function Book() {
                 );
               })}
             </div>
-            <LaneLegend />
+            <LaneLegend bays={slots.filter((s) => s.laneId === shownLane?.id)} />
         </Card>
 
         {/* ---------- right: vehicle, time, confirm (on phones it comes right after the map) ---------- */}
@@ -221,13 +227,15 @@ export default function Book() {
 
             <div className="step-title"><span className="step-num">3</span>{t('howLong')}</div>
             <div className="durations">
-              {DURATIONS.map((d) => (
+              {durations.map((d) => (
                 <button key={d} type="button" className={`duration ${d === durationMin ? 'duration-on' : ''}`} onClick={() => setDurationMin(d)}>
                   <strong>{d === 1 ? t('demoOneMin') : fmtMinutes(d)}</strong>
                   {slot && slot.pricePerHour > 0 && d !== 1 ? <small>{rupee(calcFee(slot.pricePerHour, d))}</small> : null}
                 </button>
               ))}
             </div>
+
+            {stayLimit ? <p className="stand-warn">{t('standLimitNote', { n: stayLimit })}</p> : null}
 
             <div className="step-title"><span className="step-num">4</span>{t('bookingSummary')}</div>
             {slot ? (
@@ -242,7 +250,7 @@ export default function Book() {
             )}
             <p className="note-line"><Bell size={16} aria-hidden /> {t('remindNote', { n: remindMin })}</p>
             <p className="note-line note-privacy"><EyeOff size={16} aria-hidden /> {t('privacyNote')}</p>
-            {slot && !stillFree ? <p className="form-error">{t('justTaken')}</p> : null}
+            {slot && !stillFree ? <p className="form-error">{t(state.status === 'stand' ? 'standHeldNote' : 'justTaken')}</p> : null}
             {wrongType ? <p className="form-error">{t(slot.vehicle === 'car' ? 'carSlotOnly' : 'bikeSlotOnly')}</p> : null}
 
             <Button variant="orange" block disabled={!ready} onClick={confirm}>
@@ -265,6 +273,9 @@ export default function Book() {
               </div>
               {state.status === 'full' ? <p className="full-note">{t('fullByLine', { who: state.keeper || t('fullByAnon'), time: fmtTime(state.until) })}</p> : null}
               <Fresh at={slot.updatedAt} className="fresh-block" />
+              {slot.stand ? (
+                <p className="stand-warn">{t('standAutosHere', { n: slot.stand.autosHere, total: slot.stand.autosTotal })} · <Link to={`/stand?lane=${slot.laneId}`}>{t('standOpenPage')}</Link></p>
+              ) : null}
               <div className="verified">
                 <ShieldCheck size={20} aria-hidden />
                 <div>

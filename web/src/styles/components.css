@@ -237,3 +237,24 @@ code { background: var(--bg); padding: 2px 6px; border-radius: 6px; font-size: 1
 .keeper-issued textarea { width: 100%; font-size: 14px; }
 .keeper-pin { font-size: 36px; font-weight: 800; letter-spacing: 6px; text-align: center; padding: 8px; background: #f4f6fb; border-radius: 12px; }
 .keeper-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- shared auto stand (auto-rickshaw yellow) ---------- */
+.pill-stand { background: #fff3c4; color: #6b4e00; }
+.bay-stand { background: #fff3c4; border-color: #e0a800; color: #6b4e00; }
+.slot-icon-stand { background: #fff3c4; color: #6b4e00; }
+.legend-stand { background: #fff3c4; border: 2px solid #e0a800; }
+.stand-count { font-size: 30px; font-weight: 800; }
+.stand-split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stand-part { border-radius: 12px; padding: 10px 6px; text-align: center; display: flex; flex-direction: column; }
+.stand-part strong { font-size: 28px; }
+.stand-part span { font-size: 12px; font-weight: 700; }
+.part-autos { background: #fff3c4; color: #6b4e00; }
+.part-open { background: var(--free-soft); color: var(--free); }
+.part-parked { background: var(--off-soft); color: var(--ink-2); }
+.stand-warn { padding: 10px 12px; border-radius: 12px; background: var(--soon-soft); color: #7a4d00; font-weight: 700; font-size: 14px; }
+.auto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.auto-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 84px; padding: 8px 4px; border-radius: 14px; border: 2px solid; cursor: pointer; justify-content: center; }
+.auto-tile strong { font-size: 22px; }
+.auto-here { background: #fff3c4; border-color: #e0a800; color: #4a3600; }
+.auto-away { background: #fff; border-color: var(--line); border-style: dashed; color: var(--muted); }
+.ride-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-row); background: #fff3c4; color: #4a3600; }

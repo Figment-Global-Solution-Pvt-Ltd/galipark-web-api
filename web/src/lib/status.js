@@ -18,6 +18,8 @@ function baseState(slot, now) {
   if (slot.status === 'full' && !slot.session) return now < slot.until ? { status: 'full', until: slot.until, keeper: slot.fullBy } : { status: 'free' };
   if (slot.status === 'blocked' && !slot.session) return now < slot.until ? { status: 'blocked', until: slot.until } : { status: 'free' };
 
+  if (slot.status === 'stand' && !slot.session) return { status: 'stand', until: slot.until };
+
   if (slot.session) {
     const ends = slot.session.endsAt;
     if (now < ends) return { status: 'occupied', session: slot.session, until: ends };
@@ -41,6 +43,7 @@ export const STATUS_LOOK = {
   paused: { cls: 'off', key: 'stPaused' },
   blocked: { cls: 'off', key: 'stBlocked' },
   full: { cls: 'busy', key: 'stFull' },
+  stand: { cls: 'stand', key: 'stStand' },
 };
 
 /** Reminder time: 10 minutes before the end (or halfway, for very short stays). */

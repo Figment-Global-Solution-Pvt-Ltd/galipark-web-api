@@ -128,6 +128,27 @@ export const keeperBody = z.object({
   keeper: z.string().trim().max(40).default(''),
 });
 
+// ---------- shared auto stand ----------
+
+const pin = keeperBody.shape.pin;
+const autoNo = z.number().int().min(1).max(40);
+
+export const standBody = z.object({
+  name: z.string().trim().min(2).max(60),
+  autosTotal: z.number().int().min(1).max(40),
+  autosPerBay: z.number().int().min(1).max(4),
+  maxBays: z.number().int().min(1).max(40),
+  reserve: z.number().int().min(0).max(10).default(1),
+  peaks: z.string().trim().max(120).default(''),
+  maxStayMin: z.number().int().min(15).max(240).default(60),
+  agreedCount: z.number().int().min(0).max(40),
+});
+export const standAutoBody = z.object({ pin, autoNo, here: z.boolean() });
+export const standTakeBody = z.object({ pin, autoNo });
+export const rideTakeParam = z.object({ id: laneIdParam.shape.id, rideId: z.string().min(1).max(64) });
+export const rideBody = z.object({ sessionId: z.string().min(1).max(64) });
+export const rideQuery = rideBody;
+
 export const photoBody = z.object({
   kind: z.enum(['entrance', 'side', 'night', 'sign', 'other']),
   dataUrl: z.string().max(700 * 1024),

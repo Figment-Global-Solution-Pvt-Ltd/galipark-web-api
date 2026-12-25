@@ -16,6 +16,7 @@ import HostAdd from '@/pages/HostAdd';
 import HostQr from '@/pages/HostQr';
 import Posters from '@/pages/Posters';
 import Scan from '@/pages/Scan';
+import Stand from '@/pages/Stand';
 import Impact from '@/pages/Impact';
 import Demo from '@/pages/Demo';
 import DemoQr from '@/pages/DemoQr';
@@ -29,6 +30,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Explore />} />
         <Route path="/keeper" element={<Keeper />} />
+        <Route path="/stand" element={<Stand />} />
         <Route path="/live" element={<LiveCity />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/posters" element={<Posters />} />

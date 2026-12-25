@@ -43,3 +43,37 @@ Round 2 closes gaps found by studying another entry for the same problem stateme
 ## Next candidates (not built)
 
 The actual field survey of 10-20 real lanes (the tool is built, the walking is not done); a keeper screen inside the app (today only on the website); photo suggestions in the app; a nearby-only check for community taps; a before/after kerb count entry form for the pilot; Hindi and Marathi for all newer web screens.
+
+## Round 2 twist (PS 01, P5): "The lane is an unofficial stand for 12 autos. Their drivers say the space is theirs."
+
+**Our answer: the autos are neither thrown out nor made owners. The lane is shared, and the share moves with the autos.**
+
+| Part | What it does | Where |
+|---|---|---|
+| Written arrangement | Public lane, not ownership. Autos get at most N bays, at least 1 bay always stays public. Saved only if 2 of every 3 drivers agreed. Refused on a lane with a no-parking sign. | Admin > Auto stand |
+| The space breathes | Bays are held for the autos that are there, plus 1 spare. When autos leave on rides, bays open to drivers. | `server/src/lib/standShare.js` |
+| Safe for the autos by default | An auto nobody marks is counted as here. An "Away" mark lapses after 90 minutes. | same |
+| Busy hours | Autos hold their full share. A driver on a lent bay must leave before busy hours start. | same |
+| Stand page | Big numbered buttons: tap when leaving or returning. Lane PIN. English, Hindi, Marathi. | web `/stand` |
+| Passengers for the autos | A parked driver taps "Call an auto"; an auto driver takes the request. The fare is paid directly to the driver. | parking screen, `/stand` |
+| Driver side | Yellow "Kept for autos" bays cannot be booked; a stay on the lane has a limit. | web and app |
+
+### Show it in 2 minutes
+1. `npm run db:demo` just before (3 of 12 autos "here"; the away marks lapse after 90 minutes). Demo stand: Sitabuldi, Lane 10, PIN `246810` (demo only; give a new one in Admin > Keepers for a real lane).
+2. Phone A opens `/stand`: 2 bays for autos, 2 open, 2 parked. Tap autos back and away and watch the bays move.
+3. Phone B books bay 45 (up to 60 minutes), then taps **Call an auto**.
+4. Phone A taps **Take this ride**. Phone B shows the auto number.
+5. Admin > Auto stand: set "agreed" to 5 and save. It is refused.
+
+**Do not present between 8:00-10:30 or 17:30-20:30 without changing the busy hours** (Admin > Auto stand): in those hours the autos hold their full share by design.
+
+### Say honestly
+- The demo stand is made up. No auto driver has been asked yet.
+- The arrangement is not a legal right and not an official stand. Ask the traffic police / NMC before a pilot.
+- "Autos per bay" (3 in the demo) must be measured on the lane.
+- The stand depends on drivers or a stand captain tapping. If nobody taps, the autos simply keep their full share.
+- The PIN is shared by the whole stand, so one driver can mark another auto. Nothing checks that an auto is physically there.
+- "Call an auto" is in the website only. The app shows the held bays and the limit; it has not been run on a phone.
+
+### Deploy
+Run `npm run db:schema` on the live database (adds `lane_stands`, `stand_autos`, `ride_requests`), deploy server and website, rebuild the APK. **The new server needs these tables: without them the slot list fails.** For the demo on the live site, save the arrangement in Admin > Auto stand instead of running `db:demo` there.

@@ -45,6 +45,10 @@ export default function Book() {
   const stillFree = st.status === 'free';
   const vehicle = vehicles.find((v) => v.id === vehicleId);
   const fee = calcFee(slot.pricePerHour, dur);
+  // on a lane shared with an auto stand a stay has a limit
+  const limit = slot.stand?.maxStayMin;
+  const durations = !limit ? DURATIONS : [...new Set([...DURATIONS.filter((d) => d === 1 || d <= limit), ...(limit < 60 ? [limit] : [])])];
+  const tooLong = !!limit && dur > limit;
   const endsAt = now + dur * 60000;
   const remindMin = Math.round(warnMs({ startedAt: now, endsAt }) / 60000);
 
@@ -65,7 +69,7 @@ export default function Book() {
           label={fee > 0 ? t('confirmPay', { amt: rupee(fee) }) : t('confirmPark')}
           variant="orange"
           icon="checkmark-circle"
-          disabled={!vehicle || !stillFree || busy}
+          disabled={!vehicle || !stillFree || tooLong || busy}
           onPress={confirm}
         />
       }
@@ -73,7 +77,7 @@ export default function Book() {
       {!stillFree ? (
         <View style={[styles.warn, { backgroundColor: colors.busySoft }]}>
           <Ionicons name="alert-circle" size={22} color={colors.busy} />
-          <Text style={[type.h3, { flex: 1, color: colors.busy }]}>{t('justTaken')}</Text>
+          <Text style={[type.h3, { flex: 1, color: colors.busy }]}>{t(st.status === 'stand' ? 'standHeldNote' : 'justTaken')}</Text>
         </View>
       ) : null}
 
@@ -113,7 +117,7 @@ export default function Book() {
 
       <SectionTitle title={t('howLong')} />
       <View style={styles.durations}>
-        {DURATIONS.map((d) => {
+        {durations.map((d) => {
           const on = d === dur;
           return (
             <Pressable key={d} onPress={() => setDur(d)} style={[styles.dur, on && styles.durOn]}>
@@ -125,6 +129,8 @@ export default function Book() {
           );
         })}
       </View>
+
+      {limit ? <Text style={[type.small, { paddingHorizontal: 16, paddingTop: 10, color: colors.stand }]}>{t('standLimitNote', { n: limit })}</Text> : null}
 
       <SectionTitle title={t('summary')} />
       <Card style={{ marginHorizontal: 16, gap: 12 }}>

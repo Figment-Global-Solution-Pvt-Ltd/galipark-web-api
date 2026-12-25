@@ -1,6 +1,7 @@
 import { config } from '../config.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { calcFee } from '../lib/fee.js';
+import { peakState } from '../lib/standShare.js';
 import { sessionDto } from './dto.js';
 
 const MIN = 60 * 1000;
@@ -40,6 +41,10 @@ export function createSessionsService({ repos, slotsService, clock }) {
 
       const current = await slotsService.getByCode(slotCode);
       if (current.status === 'full') throw conflict('LANE_FULL', 'The shopkeeper says this lane is full right now. Please pick another lane.');
+      if (current.status === 'stand') throw conflict('STAND_HELD', 'This bay is kept for the autos of the stand right now. Please pick another bay.');
+      if (current.status === 'free' && current.stand && durationMin > current.stand.maxStayMin) {
+        throw conflict('STAND_LIMIT', `This lane is shared with an auto stand. You can stay up to ${current.stand.maxStayMin} minutes on this bay.`);
+      }
       if (current.status !== 'free') throw conflict('SLOT_NOT_FREE', 'Someone just took this slot. Please pick another.');
 
       const now = clock();
@@ -78,6 +83,15 @@ export function createSessionsService({ repos, slotsService, clock }) {
       const base = Math.max(session.endsAt.getTime(), now.getTime());
       const endsAt = new Date(base + addMin * MIN);
       const extraFee = calcFee(slot.pricePerHour, addMin);
+
+      // on a lane shared with autos a stay cannot grow past the agreed limit, or into the stand's busy hours
+      const stand = slot.vehicle === 'car' ? (await repos.stands.listByLanes([slot.laneId]))[0] : null;
+      if (stand) {
+        const total = Math.round((endsAt.getTime() - session.startedAt.getTime()) / MIN);
+        if (total > stand.maxStayMin || (endsAt.getTime() - now.getTime()) / MIN > peakState(stand.peaks, now).minsToNext) {
+          throw conflict('STAND_LIMIT', `This lane is shared with an auto stand, so the stay cannot be longer. The limit is ${stand.maxStayMin} minutes.`);
+        }
+      }
 
       const updated = await repos.sessions.update(id, {
         endsAt,
