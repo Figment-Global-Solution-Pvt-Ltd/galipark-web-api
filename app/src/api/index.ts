@@ -91,7 +91,40 @@ export interface LaneSurvey {
   photos: { id: string; kind: string }[];
 }
 
+export interface StandSummary {
+  laneId: string;
+  laneName: string;
+  hint: string;
+  name: string;
+  autosTotal: number;
+  autosHere: number;
+  agreedCount: number;
+  peaks: string;
+  maxStayMin: number;
+  inPeak: boolean;
+  peakEndsAt: string | null;
+  bays: { total: number; autos: number; parked: number; open: number; short: number };
+  nextFreeAt: string | null;
+}
+export interface StandDetail extends StandSummary {
+  autos: { no: number; here: boolean }[];
+  waiting: { id: string; createdAt: string }[];
+  since: { parkings: number; ridesAsked: number; ridesTaken: number };
+}
+export interface RideInfo {
+  stand: { laneId: string; laneName: string; name: string; autosHere: number; distanceM: number } | null;
+  request: { id: string; autoNo: number | null; createdAt: string } | null;
+}
+
 export const api = {
+  // shared auto stand
+  stands: async (): Promise<StandSummary[]> => (await request('/api/stands')).stands,
+  stand: (laneId: string) => request<StandDetail>(`/api/stands/${laneId}`),
+  standAuto: (laneId: string, body: { pin: string; autoNo: number; here: boolean }) => request<StandDetail>(`/api/stands/${laneId}/autos`, { method: 'POST', body }),
+  takeRide: (laneId: string, rideId: string, body: { pin: string; autoNo: number }) => request<StandDetail>(`/api/stands/${laneId}/rides/${rideId}/take`, { method: 'POST', body }),
+  rideFor: (sessionId: string) => request<RideInfo>(`/api/rides?sessionId=${sessionId}`),
+  askRide: (sessionId: string) => request<RideInfo>('/api/rides', { method: 'POST', body: { sessionId } }),
+
   time: () => request<{ now: string; demoMode: boolean }>('/api/time'),
   areas: async (): Promise<Area[]> => (await request('/api/areas')).areas,
   lanes: async (): Promise<Lane[]> => (await request('/api/lanes')).lanes,

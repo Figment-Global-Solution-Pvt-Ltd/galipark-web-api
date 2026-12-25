@@ -146,7 +146,7 @@ export default function Scan() {
               </View>
               <Text style={[type.h1, { textAlign: 'center' }]}>{t('slotBusyTitle', { bay: busy.slot.label })}</Text>
               <Text style={[type.body, { textAlign: 'center' }]}>
-                {busy.st.status === 'occupied' ? t('slotBusyBody', { time: fmtTime(busy.st.until ?? 0) }) : t('slotBusyOver')}
+                {busy.st.status === 'stand' ? t('standHeldNote') : busy.st.status === 'occupied' ? t('slotBusyBody', { time: fmtTime(busy.st.until ?? 0) }) : t('slotBusyOver')}
               </Text>
               {busy.st.session ? <Plate number={busy.st.session.plate} masked /> : null}
               <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 8 }}>

@@ -74,6 +74,7 @@ export default function Profile() {
       </View>
 
       <View style={{ paddingHorizontal: 16, gap: 10, marginTop: 24 }}>
+        <Tile tint icon="car" title={t('standTitle')} body={t('standBody')} onPress={() => router.push('/stand')} />
         <Tile tint icon="cash-outline" title={t('earnTitle')} body={t('earnBody')} onPress={() => router.push('/owner')} />
         <Tile icon="stats-chart" title={t('impactTitle')} body={t('impactBody')} onPress={() => router.push('/impact')} />
         <Tile icon="construct-outline" title={t('demoTitle')} body={t('demoBody')} onPress={() => router.push('/demo')} />

@@ -54,7 +54,7 @@ The actual field survey of 10-20 real lanes (the tool is built, the walking is n
 | The space breathes | Bays are held for the autos that are there, plus 1 spare. When autos leave on rides, bays open to drivers. | `server/src/lib/standShare.js` |
 | Safe for the autos by default | An auto nobody marks is counted as here. An "Away" mark lapses after 90 minutes. | same |
 | Busy hours | Autos hold their full share. A driver on a lent bay must leave before busy hours start. | same |
-| Stand page | Big numbered buttons: tap when leaving or returning. Lane PIN. English, Hindi, Marathi. | web `/stand` |
+| Stand page | Big numbered buttons: tap when leaving or returning. Lane PIN. English, Hindi, Marathi. | web `/stand`, app stand screen |
 | Passengers for the autos | A parked driver taps "Call an auto"; an auto driver takes the request. The fare is paid directly to the driver. | parking screen, `/stand` |
 | Driver side | Yellow "Kept for autos" bays cannot be booked; a stay on the lane has a limit. | web and app |
 
@@ -73,7 +73,7 @@ The actual field survey of 10-20 real lanes (the tool is built, the walking is n
 - "Autos per bay" (3 in the demo) must be measured on the lane.
 - The stand depends on drivers or a stand captain tapping. If nobody taps, the autos simply keep their full share.
 - The PIN is shared by the whole stand, so one driver can mark another auto. Nothing checks that an auto is physically there.
-- "Call an auto" is in the website only. The app shows the held bays and the limit; it has not been run on a phone.
+- The app has the stand screen (home banner or Profile) and "Call an auto" too. Tried on an Android emulator, not on a real phone. Admin is website only.
 
 ### Deploy
 Run `npm run db:schema` on the live database (adds `lane_stands`, `stand_autos`, `ride_requests`), deploy server and website, rebuild the APK. **The new server needs these tables: without them the slot list fails.** For the demo on the live site, save the arrangement in Admin > Auto stand instead of running `db:demo` there.

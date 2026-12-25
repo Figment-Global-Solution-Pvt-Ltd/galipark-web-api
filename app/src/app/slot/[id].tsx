@@ -142,10 +142,11 @@ export default function SlotScreen() {
         ) : null}
 
         {slot.stand ? (
-          <View style={styles.stand}>
+          <Pressable style={styles.stand} onPress={() => router.push('/stand')}>
             <Text style={type.h3}>{t('standAutosHere', { n: slot.stand.autosHere, total: slot.stand.autosTotal })}</Text>
             <Text style={type.small}>{t('standLimitNote', { n: slot.stand.maxStayMin })}</Text>
-          </View>
+            <Text style={[type.small, { color: colors.sign, fontFamily: fonts.bold }]}>{t('standOpenPage')} ›</Text>
+          </Pressable>
         ) : null}
 
         <View style={styles.grid}>

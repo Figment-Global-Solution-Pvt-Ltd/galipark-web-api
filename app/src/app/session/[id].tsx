@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { PaySheet } from '@/components/PaySheet';
+import { RideCard } from '@/components/RideCard';
 import { Plate } from '@/components/Plate';
 import { TimerRing } from '@/components/TimerRing';
 import { useToast } from '@/components/Toast';
@@ -105,6 +106,7 @@ export default function SessionScreen() {
       </View>
 
       <View style={styles.sheet}>
+        <RideCard sessionId={s.id} />
         {owes ? (
           <View style={styles.owe}>
             <Ionicons name="wallet" size={22} color={colors.soon} />

@@ -116,6 +116,15 @@ export default function Explore() {
         </Pressable>
       ) : null}
 
+      <Pressable onPress={() => router.push('/stand')} style={styles.stand}>
+        <Ionicons name="car" size={24} color={colors.stand} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={type.h3}>{t('standTitle')}</Text>
+          <Text style={type.small}>{t('standBody')}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.stand} />
+      </Pressable>
+
       <View style={styles.filters}>
         <Chip label={t('all')} selected={kind === 'all'} onPress={() => setKind('all')} />
         <Chip label={t('public')} icon="business-outline" selected={kind === 'public'} onPress={() => setKind('public')} />
@@ -169,6 +178,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   activeTime: { color: '#FFFFFF', fontFamily: fonts.black, fontSize: 26, lineHeight: 34, fontVariant: ['tabular-nums'] },
+  stand: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 16, padding: 14, borderRadius: radius.card, backgroundColor: colors.standSoft },
   filters: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 18 },
   section: { ...type.h2, paddingHorizontal: 16, marginTop: 20, marginBottom: 10 },
 });
